@@ -169,6 +169,7 @@ tools:
           make -C @THIS_BUILD_DIR@/BaseTools -j@PARALLELISM@
           mkdir -p @PREFIX@
           VfioIgdPkg/build.sh --gop @BUILD_ROOT@/tools/intel-gop-dxe/SKL-1061.efi SKL-1061.rom
+          VfioIgdPkg/build.sh --gop @BUILD_ROOT@/tools/intel-gop-dxe/IVB-1016.efi IVB-1016.rom
           cp *.rom @PREFIX@/
         environ:
           PYTHON_COMMAND: 'python3'
