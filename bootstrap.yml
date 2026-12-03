@@ -16,6 +16,7 @@ imports:
   - file: bootstrap.d/dev-lang.y4.yml
   - file: bootstrap.d/dev-libs.y4.yml
   - file: bootstrap.d/dev-python.y4.yml
+  - file: bootstrap.d/dev-scheme.y4.yml
   - file: bootstrap.d/dev-util.y4.yml
   - file: bootstrap.d/dev-vcs.y4.yml
   - file: bootstrap.d/dev-qt.y4.yml
@@ -112,10 +113,13 @@ declare_options:
   - name: rust-arch
     default: x86_64
 
-container:
+rootfses:
+  - name: base
     suite: trixie
     snapshot: 20260316T143826Z
-    base_packages:
+    # Bump when changing the package list.
+    revision: 2
+    packages:
     # Used by lwjgl2
     - ant
     # Used by gnutls
@@ -181,6 +185,8 @@ container:
     - libelf-dev
     # Used by wayland-scanner
     - libexpat1-dev
+    # Used by host-guile
+    - libgc-dev
     # Used by gtk+-2
     - libgdk-pixbuf2.0-bin
     # Used by various gobject tools
@@ -209,6 +215,8 @@ container:
     - libpng-dev
     # Used by host-solid
     - libudev-dev
+    # Used by host-guile
+    - libunistring-dev
     # Used by host-qt6
     - libwayland-dev
     - libx11-xcb-dev
@@ -313,6 +321,9 @@ container:
     - libxcb-util0-dev
     - libxcb-keysyms1-dev
     - libxcb-icccm4-dev
+
+container:
+    default_rootfs: base
     uid: 1000
     gid: 1000
     src_mount: /var/lib/managarm-buildenv/src

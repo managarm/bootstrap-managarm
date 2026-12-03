@@ -1,0 +1,101 @@
+sources:
+  - name: guile
+    subdir: 'ports'
+    url: 'https://ftp.gnu.org/gnu/guile/guile-3.0.11.tar.xz'
+    format: 'tar.xz'
+    checksum: 'blake2b:1212676f2a71f35e1faaa53db77a63b88be1734a3ec3944cbc7f906b7707881ed4e1a0cf4d64d5928cc10e7aa0f7fe7d5c127b856eab1069f4311c1a5210e8a3'
+    extract_path: 'guile-3.0.11'
+    version: '3.0.11'
+    tools_required:
+      - host-autoconf-v2.69
+      - host-automake-v1.16
+      - host-libtool
+      - host-pkg-config
+    regenerate:
+      - args: ['autoreconf', '-fvi']
+
+tools:
+  - name: host-guile
+    labels: [aarch64, riscv64]
+    architecture: noarch
+    from_source: guile
+    exports_shared_libs: true
+    tools_required:
+      - host-libffi
+      - host-pkg-config
+      - virtual: pkgconfig-for-host
+        program_name: host-pkg-config
+    revision: 1
+    configure:
+      - args:
+        - '@THIS_SOURCE_DIR@/configure'
+        - '--prefix=@PREFIX@'
+        - '--disable-static'
+        - '--disable-error-on-warning'
+        - '--enable-jit=no'
+        - '--enable-mini-gmp'
+        - '--disable-nls'
+        - '--without-threads'
+        - '--without-libreadline-prefix'
+        - '--without-libintl-prefix'
+        - '--without-libiconv-prefix'
+        environ:
+          PKG_CONFIG: host-pkg-config
+    compile:
+      - args: ['make', '-j@PARALLELISM@']
+    install:
+      - args: ['make', 'install']
+
+packages:
+  - name: guile
+    labels: [aarch64, riscv64]
+    architecture: '@OPTION:arch@'
+    metadata:
+      summary: GNU Ubiquitous Intelligent Language for Extensions
+      description: GNU Guile is an implementation of the Scheme programming language, supporting the revised^5, revised^6 and revised^7 reports on Scheme.
+      spdx: 'LGPL-3.0-or-later'
+      website: 'https://www.gnu.org/software/guile/'
+      maintainer: 'Kacper Słomiński <qookie@managarm.org>'
+      categories: ['dev-scheme']
+    from_source: guile
+    tools_required:
+      - system-gcc
+      - host-guile
+      - host-pkg-config
+      - virtual: pkgconfig-for-target
+        triple: "@OPTION:arch-triple@"
+    pkgs_required:
+      - mlibc
+      - boehm-gc
+      - gmp
+      - libffi
+      - libiconv
+      - libunistring
+      - readline
+    revision: 1
+    configure:
+      - args:
+        - '@THIS_SOURCE_DIR@/configure'
+        - '--host=@OPTION:arch-triple@'
+        - '--prefix=/usr'
+        - '--with-sysroot=@SYSROOT_DIR@'
+        - '--disable-static'
+        - '--disable-rpath'
+        - '--disable-error-on-warning'
+        - '--disable-nls'
+        - '--without-libintl-prefix'
+        environ:
+          GUILE_FOR_BUILD: '@BUILD_ROOT@/tools/host-guile/bin/guile'
+    build:
+      - args: ['make', '-j@PARALLELISM@']
+      - args: ['make', 'install']
+        environ:
+          DESTDIR: '@THIS_COLLECT_DIR@'
+        quiet: true
+      - args: ['sed', '-i', 's|/tmp/xbstrap/virtual/bin/@OPTION:arch-triple@-pkg-config|pkg-config|g', '@THIS_COLLECT_DIR@/usr/bin/guile-config']
+      - args: ['sed', '-i', 's|@OPTION:arch-triple@-gcc|gcc|g', '@THIS_COLLECT_DIR@/usr/bin/guile-snarf']
+      - args: ['sed', '-i', 's|-L@SYSROOT_DIR@/usr/lib/../lib64 ||g', '@THIS_COLLECT_DIR@/usr/lib/pkgconfig/guile-3.0.pc']
+      - args: ['@SOURCE_ROOT@/scripts/split-debug.py', '--binutils', '@THIS_COLLECT_DIR@']
+    subpackages:
+      - name: guile-dbg
+        include: ['/usr/lib/debug/**']
