@@ -390,6 +390,58 @@ packages:
       - name: atk-dbg
         include: ['/usr/lib/debug/**']
 
+  - name: boehm-gc
+    labels: [aarch64, riscv64]
+    architecture: '@OPTION:arch@'
+    metadata:
+      summary: Boehm-Demers-Weiser conservative garbage collector
+      description: The Boehm-Demers-Weiser conservative garbage collector can be used as a garbage collecting replacement for C malloc or C++ new.
+      spdx: 'MIT'
+      website: 'https://www.hboehm.info/gc/'
+      maintainer: 'Kacper Słomiński <qookie@managarm.org>'
+      categories: ['dev-libs']
+    source:
+      subdir: 'ports'
+      url: 'https://github.com/bdwgc/bdwgc/releases/download/v8.2.12/gc-8.2.12.tar.gz'
+      format: 'tar.gz'
+      checksum: 'blake2b:5e264f1ac0837cc4122b39c6dd8e1308f06f5da06ef733ea8fe213005b32999da1f3147b1e4aaee961b553c6bac3e9c76900a19baf3b1a7711c1069597356cb2'
+      extract_path: 'gc-8.2.12'
+      version: '8.2.12'
+      patch_path_strip: 1
+      tools_required:
+        - host-autoconf-v2.72
+        - host-automake-v1.16
+        - host-libtool
+        - host-pkg-config
+      regenerate:
+        - args: ['autoreconf', '-fvi']
+    tools_required:
+      - system-gcc
+    pkgs_required:
+      - mlibc
+    revision: 1
+    configure:
+      - args:
+        - '@THIS_SOURCE_DIR@/configure'
+        - '--host=@OPTION:arch-triple@'
+        - '--prefix=/usr'
+        - '--with-sysroot=@SYSROOT_DIR@'
+        - '--disable-static'
+        - '--disable-docs'
+        - '--enable-threads=posix'
+        - '--with-libatomic-ops=none'
+        - '--enable-mmap'
+    build:
+      - args: ['make', '-j@PARALLELISM@']
+      - args: ['make', 'install']
+        environ:
+          DESTDIR: '@THIS_COLLECT_DIR@'
+        quiet: true
+      - args: ['@SOURCE_ROOT@/scripts/split-debug.py', '--binutils', '@THIS_COLLECT_DIR@']
+    subpackages:
+      - name: boehm-gc-dbg
+        include: ['/usr/lib/debug/**']
+
   - name: boost
     labels: [aarch64, riscv64]
     architecture: noarch
