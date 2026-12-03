@@ -2271,6 +2271,7 @@ packages:
         include: ['/usr/lib/debug/**']
 
   - name: libunistring
+    labels: [aarch64, riscv64]
     architecture: '@OPTION:arch@'
     metadata:
       summary: Library for manipulating Unicode and C strings according to Unicode standard
@@ -2297,7 +2298,8 @@ packages:
       - system-gcc
     pkgs_required:
       - mlibc
-    revision: 6
+      - libiconv
+    revision: 7
     configure:
       - args:
         - '@THIS_SOURCE_DIR@/configure'
