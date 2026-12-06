@@ -22,3 +22,9 @@ innoextract -I "code\$GetExtractPath$/R0HET64W/\$0AR0H00.FL1" r0huj32w.exe
 ./uefiextract code\$GetExtractPath\$/R0HET64W/\$0AR0H00.FL1 unpack
 cp code\$GetExtractPath\$/R0HET64W/\$0AR0H00.FL1.dump/Section_PE32_image_FF0C8745-3270-4439-B74F-3E45F8C77064_IntelGopDriver_body.bin SKL-1061.efi
 rm -rf code\$GetExtractPath\$/ r0huj32w.exe
+
+curl https://download.lenovo.com/pccbbs/mobiles/g3uj33us.exe -o g3uj33us.exe
+innoextract -I "app/G3ETB6WW/\$01D4000.FL1" g3uj33us.exe
+./uefiextract app/G3ETB6WW/\$01D4000.FL1 unpack
+cp app/G3ETB6WW/\$01D4000.FL1.dump/Section_PE32_image_28B5A45C-CC5D-4221-9DFF-86B0F42DDC01_IvbGopDriver.efi_body.bin IVB-1016.efi
+rm -rf app/G3ETB6WW/\$01D4000.FL1 g3uj33us.exe
