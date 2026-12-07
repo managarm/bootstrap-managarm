@@ -1,0 +1,190 @@
+--- a/configure.ac
++++ b/configure.ac
+@@ -211,7 +211,8 @@
+     case "$host" in
+       *-*-aix* | *-*-android* | *-*-cygwin* | *-*-darwin* | *-*-dragonfly* | \
+       *-*-freebsd* | *-*-haiku* | *-*-hpux11* | *-*-irix* | \
+-      *-*-kfreebsd*-gnu | *-*-gnu* | *-*-*linux* | *-*-msys* | *-*-nacl* | \
++      *-*-kfreebsd*-gnu | *-*-gnu* | *-*-*linux* | *-*-managarm* | \
++      *-*-msys* | *-*-nacl* | \
+       *-*-netbsd* | *-*-openbsd* | *-*-osf* | *-*-serenity* | *-*-solaris*)
+         AC_DEFINE(GC_THREADS)
+         AC_DEFINE([_REENTRANT], [1],
+--- a/dyn_load.c
++++ b/dyn_load.c
+@@ -65,6 +65,7 @@
+     && !(defined(ALPHA) && defined(OSF1)) \
+     && !(defined(FREEBSD) && defined(__ELF__)) \
+     && !(defined(LINUX) && defined(__ELF__)) \
++    && !(defined(MANAGARM) && defined(__ELF__)) \
+     && !(defined(NETBSD) && defined(__ELF__)) \
+     && !(defined(OPENBSD) && (defined(__ELF__) || defined(M68K))) \
+     && !defined(HAIKU) && !defined(HURD) && !defined(NACL) \
+@@ -103,6 +104,7 @@
+ #if defined(SCO_ELF) || defined(DGUX) || defined(HURD) || defined(NACL) \
+     || defined(SERENITY) \
+     || (defined(__ELF__) && (defined(LINUX) || defined(FREEBSD) \
++                             || defined(MANAGARM) \
+                              || defined(NETBSD) || defined(OPENBSD)))
+ # include <stddef.h>
+ # if !defined(OPENBSD) && !defined(HOST_ANDROID)
+@@ -261,6 +263,7 @@
+ #if defined(SCO_ELF) || defined(DGUX) || defined(HURD) || defined(NACL) \
+     || defined(SERENITY) \
+     || (defined(__ELF__) && (defined(LINUX) || defined(FREEBSD) \
++                             || defined(MANAGARM) \
+                              || defined(NETBSD) || defined(OPENBSD)))
+ 
+ #ifdef USE_PROC_FOR_LIBRARIES
+--- a/include/private/gcconfig.h
++++ b/include/private/gcconfig.h
+@@ -138,6 +138,10 @@
+ #   define SERENITY
+ # endif
+ 
++# if defined(__managarm__)
++#   define MANAGARM
++# endif
++
+ /* And one for Darwin: */
+ # if defined(macosx) || (defined(__APPLE__) && defined(__MACH__))
+ #   define DARWIN
+@@ -161,7 +165,7 @@
+ # if defined(__aarch64__)
+ #    define AARCH64
+ #    if !defined(LINUX) && !defined(DARWIN) && !defined(FREEBSD) \
+-        && !defined(NETBSD) && !defined(NN_BUILD_TARGET_PLATFORM_NX) \
++        && !defined(MANAGARM) && !defined(NETBSD) && !defined(NN_BUILD_TARGET_PLATFORM_NX) \
+         && !defined(OPENBSD) && !defined(_WIN32)
+ #      define NOSYS
+ #      define mach_type_known
+@@ -370,6 +374,14 @@
+ #    define X86_64
+ #    define mach_type_known
+ # endif
++# if defined(MANAGARM) && defined(__x86_64__)
++#    define X86_64
++#    define mach_type_known
++# endif
++# if defined(MANAGARM) && defined(__aarch64__)
++#    define AARCH64
++#    define mach_type_known
++# endif
+ # if defined(LINUX) && (defined(i386) || defined(__i386__))
+ #    define I386
+ #    define mach_type_known
+@@ -700,7 +712,8 @@
+ #   define mach_type_known
+ # endif
+ # if defined(__riscv) && (defined(FREEBSD) || defined(LINUX) \
+-                          || defined(NETBSD) || defined(OPENBSD))
++                          || defined(MANAGARM) || defined(NETBSD) \
++                          || defined(OPENBSD))
+ #   define RISCV
+ #   define mach_type_known
+ # endif
+@@ -1114,6 +1122,16 @@
+ #   define USE_MMAP_ANON
+ # endif /* SERENITY */
+ 
++# ifdef MANAGARM
++#   define OS_TYPE "MANAGARM"
++#   define HEURISTIC2
++#   define SEARCH_FOR_DATA_START
++    extern int _end[];
++#   define DATAEND ((ptr_t)_end)
++#   define DYNAMIC_LOADING
++#   define USE_MMAP_ANON
++# endif /* MANAGARM */
++
+ # ifdef SOLARIS
+ #   define OS_TYPE "SOLARIS"
+     extern int _etext[], _end[];
+@@ -2837,7 +2855,8 @@
+ #if defined(SVR4) || defined(LINUX) || defined(IRIX5) || defined(HPUX) \
+     || defined(OPENBSD) || defined(NETBSD) || defined(FREEBSD) \
+     || defined(DGUX) || defined(BSD) || defined(HAIKU) || defined(HURD) \
+-    || defined(AIX) || defined(DARWIN) || defined(OSF1) || defined(SERENITY)
++    || defined(AIX) || defined(DARWIN) || defined(OSF1) || defined(SERENITY) \
++    || defined(MANAGARM)
+ # define UNIX_LIKE      /* Basic Unix-like system calls work.   */
+ #endif
+ 
+@@ -2887,7 +2906,7 @@
+ 
+ #if defined(DARWIN) || defined(FREEBSD) || defined(IRIX5) || defined(LINUX) \
+     || defined(NETBSD) || defined(OPENBSD) || defined(SERENITY) \
+-    || defined(SOLARIS) \
++    || defined(MANAGARM) || defined(SOLARIS) \
+     || ((defined(CYGWIN32) || defined(USE_MMAP) || defined(USE_MUNMAP)) \
+         && !defined(USE_WINALLOC))
+   /* Try both sbrk and mmap, in that order.     */
+@@ -3030,7 +3049,8 @@
+ 
+ #if ((defined(UNIX_LIKE) && (defined(DARWIN) || defined(HAIKU) \
+                              || defined(HURD) || defined(OPENBSD) \
+-                             || defined(SERENITY) || defined(ARM32) \
++                             || defined(SERENITY) || defined(MANAGARM) \
++                             || defined(ARM32) \
+                              || defined(AVR32) || defined(MIPS) \
+                              || defined(NIOS2) || defined(OR1K))) \
+      || (defined(LINUX) && !defined(__gnu_linux__)) \
+@@ -3199,7 +3219,7 @@
+ 
+ /* Outline pthread primitives to use in GC_get_[main_]stack_base.       */
+ #if ((defined(FREEBSD) && defined(__GLIBC__)) /* kFreeBSD */ \
+-     || defined(HAIKU) || defined(LINUX) || defined(NETBSD)) \
++     || defined(HAIKU) || defined(LINUX) || defined(MANAGARM) || defined(NETBSD)) \
+     && !defined(NO_PTHREAD_GETATTR_NP)
+ # define HAVE_PTHREAD_GETATTR_NP 1
+ #elif defined(FREEBSD) && !defined(__GLIBC__) \
+--- a/os_dep.c
++++ b/os_dep.c
+@@ -906,11 +906,11 @@
+ 
+ #   if defined(SUNOS5SIGS) || defined(IRIX5) || defined(OSF1) \
+        || defined(HAIKU) || defined(HURD) || defined(FREEBSD) \
+-       || defined(NETBSD) || defined(SERENITY)
++       || defined(NETBSD) || defined(SERENITY) || defined(MANAGARM)
+         static struct sigaction old_segv_act;
+ #       if defined(_sigargs) /* !Irix6.x */ || defined(HPUX) \
+            || defined(HURD) || defined(NETBSD) || defined(FREEBSD) \
+-           || defined(SERENITY)
++           || defined(SERENITY) || defined(MANAGARM)
+             static struct sigaction old_bus_act;
+ #       endif
+ #   elif !defined(OPENBSD)
+@@ -924,7 +924,8 @@
+     {
+ #       if defined(SUNOS5SIGS) || defined(IRIX5) || defined(OSF1) \
+            || defined(HAIKU) || defined(HURD) || defined(FREEBSD) \
+-           || defined(NETBSD) || defined(OPENBSD) || defined(SERENITY)
++           || defined(NETBSD) || defined(OPENBSD) || defined(SERENITY) \
++           || defined(MANAGARM)
+           struct sigaction act;
+ 
+           act.sa_handler = h;
+@@ -947,7 +948,7 @@
+             (void) sigaction(SIGSEGV, &act, &old_segv_act);
+ #           if defined(IRIX5) && defined(_sigargs) /* Irix 5.x, not 6.x */ \
+                || defined(HPUX) || defined(HURD) || defined(NETBSD) \
+-               || defined(FREEBSD) || defined(SERENITY)
++               || defined(FREEBSD) || defined(SERENITY) || defined(MANAGARM)
+               /* Under Irix 5.x or HP/UX, we may get SIGBUS.    */
+               /* Pthreads doesn't exist under Irix 5.x, so we   */
+               /* don't have to worry in the threads case.       */
+@@ -991,11 +992,12 @@
+     {
+ #       if defined(SUNOS5SIGS) || defined(IRIX5) || defined(OSF1) \
+            || defined(HAIKU) || defined(HURD) || defined(FREEBSD) \
+-           || defined(NETBSD) || defined(OPENBSD) || defined(SERENITY)
++           || defined(NETBSD) || defined(OPENBSD) || defined(SERENITY) \
++           || defined(MANAGARM)
+           (void) sigaction(SIGSEGV, &old_segv_act, 0);
+ #         if defined(IRIX5) && defined(_sigargs) /* Irix 5.x, not 6.x */ \
+              || defined(HPUX) || defined(HURD) || defined(NETBSD) \
+-             || defined(FREEBSD) || defined(SERENITY)
++             || defined(FREEBSD) || defined(SERENITY) || defined(MANAGARM)
+               (void) sigaction(SIGBUS, &old_bus_act, 0);
+ #         endif
+ #       else
