@@ -14,7 +14,7 @@ sources:
   - name: mlibc
     git: 'https://github.com/managarm/mlibc.git'
     branch: 'master'
-    commit: '297a5269664f91aa52241998a9394a58240cb541'
+    commit: '9610edce13d7491268270776d96c8d0b9c52b2fb'
     rolling_version: true
     version: '0.0pl@ROLLING_ID@'
     sources_required:
