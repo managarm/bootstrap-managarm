@@ -324,17 +324,56 @@ class TftpServer:
         def __init__(self, request, file):
             self.packet = struct.pack(">H", TftpServer.TftpOpcode.OACK.value) + request.get_options_ack(file)
 
-    def wait_for_ack(self, cs, block):
+    def wait_for_ack(self, cs, client, first, last):
+        """Wait for an ACK of a block in [first, last]; return the (unwrapped) block number."""
         while True:
-            reply, _ = cs.recvfrom(516)
-            opcode = TftpServer.TftpOpcode(struct.unpack(">H", reply[:2])[0])
-            if opcode == TftpServer.TftpOpcode.ACK:
-                ack_block = struct.unpack(">H", reply[2:])[0]
-                if ack_block == block & 0xFFFF:
-                    break
-            elif opcode == TftpServer.TftpOpcode.ERROR:
+            reply, addr = cs.recvfrom(516)
+            if addr != client or len(reply) < 4:
+                continue
+            opcode = struct.unpack(">H", reply[:2])[0]
+            if opcode == TftpServer.TftpOpcode.ACK.value:
+                ack = struct.unpack(">H", reply[2:4])[0]
+                for block in range(last, first - 1, -1):
+                    if block & 0xFFFF == ack:
+                        return block
+                # Stale or duplicate ACK: ignore it.
+            elif opcode == TftpServer.TftpOpcode.ERROR.value:
                 error = TftpServer.Error(buf=reply)
                 raise ValueError(f"Received error code {error.code}: {error.message}")
+
+    def serve(self, cs, client, rrq, file):
+        """Transfer file to client; return False if the client aborted after the OACK."""
+        if rrq.opts:
+            # RFC 2347: the client either ACKs the OACK with block 0, or replies with
+            # an ERROR if it only wanted the option values (e.g. a tsize probe).
+            cs.sendto(TftpServer.OptionsAck(rrq, file).packet, client)
+            try:
+                self.wait_for_ack(cs, client, 0, 0)
+            except ValueError as e:
+                if self.verbose:
+                    print(f"Client {client[0]}:{client[1]} aborted after OACK: {e}")
+                return False
+
+        blksize = rrq.get_blksize()
+        windowsize = rrq.windowsize or 1
+        # The final block is always shorter than blksize (it may be empty).
+        last_block = file.stat().st_size // blksize + 1
+
+        with open(file, "rb") as f:
+            first = 1
+            while first <= last_block:
+                last = min(first + windowsize - 1, last_block)
+                f.seek((first - 1) * blksize)
+                packets = [self.DataPacket(block, f.read(blksize)).packet for block in range(first, last + 1)]
+                for packet in packets:
+                    cs.sendto(packet, client)
+                acked = self.wait_for_ack(cs, client, first, last)
+                if self.verbose:
+                    print(f"[{first}-{acked}] acknowledged")
+                # On a partial ACK of the window, continue after the last acked block.
+                first = acked + 1
+
+        return True
 
     def run(self, tftp_root: tempfile.TemporaryDirectory):
         s = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
@@ -356,77 +395,28 @@ class TftpServer:
             if self.verbose:
                 print(f"Serving client {client[0]}:{client[1]} on port {cs.getsockname()[1]}")
 
-            root_path = pathlib.Path(tftp_root.name).resolve()
-            file = pathlib.Path.joinpath(root_path, pathlib.Path(rrq.filename.removeprefix("/"))).resolve()
+            try:
+                root_path = pathlib.Path(tftp_root.name).resolve()
+                file = pathlib.Path.joinpath(root_path, pathlib.Path(rrq.filename.removeprefix("/"))).resolve()
 
-            if root_path not in file.parents:
-                print(f"Client requested file outside of TFTP root: {rrq.filename}")
-                cs.sendto(TftpServer.Error(code=2, msg="Access violation").packet, client)
-                continue
-
-            if not file.exists() or not file.is_file():
-                print(f"Client requested non-existing file: {rrq.filename}")
-                cs.sendto(TftpServer.Error(code=TftpServer.TftpErrorCode.FileNotFound, msg=f"File {rrq.filename} does not exist").packet, client)
-                continue
-
-            if rrq.opts:
-                cs.sendto(TftpServer.OptionsAck(rrq, file).packet, client)
-
-                # RFC 2347: the client either ACKs the OACK with block 0, or replies with
-                # an ERROR if it only wanted the option values (e.g. a tsize probe).
-                try:
-                    self.wait_for_ack(cs, 0)
-                except ValueError as e:
-                    if self.verbose:
-                        print(f"Client {client[0]}:{client[1]} aborted after OACK: {e}")
-                    cs.close()
+                if root_path not in file.parents:
+                    print(f"Client requested file outside of TFTP root: {rrq.filename}")
+                    cs.sendto(TftpServer.Error(code=TftpServer.TftpErrorCode.AccessViolation, msg="Access violation").packet, client)
                     continue
 
-            if self.verbose:
-                print(f"Client requested file: {file}")
-            with open(file, "rb") as f:
-                block = 1
-                total_bytes = file.stat().st_size
+                if not file.exists() or not file.is_file():
+                    print(f"Client requested non-existing file: {rrq.filename}")
+                    cs.sendto(TftpServer.Error(code=TftpServer.TftpErrorCode.FileNotFound, msg=f"File {rrq.filename} does not exist").packet, client)
+                    continue
 
-                for _ in range(total_bytes // rrq.get_blksize()):
-                    data = f.read(rrq.get_blksize())
-                    cs.sendto(self.DataPacket(block, data).packet, client)
-                    if self.verbose:
-                        print(f"[{block}] {len(data)} bytes sent")
-
-                    if not rrq.windowsize or block % rrq.windowsize == 0:
-                        try:
-                            self.wait_for_ack(cs, block)
-                        except ValueError as e:
-                            print(f"Client {client[0]}:{client[1]} failed to ACK: {e}")
-                            continue
-
-                    block += 1
-
-                if total_bytes % rrq.get_blksize() != 0:
-                    data = f.read()
-                    cs.sendto(self.DataPacket(block, data).packet, client)
-                    if self.verbose:
-                        print(f"[{block}] {len(data)} bytes sent")
-
-                    try:
-                        self.wait_for_ack(cs, block)
-                    except ValueError as e:
-                        print(f"Client {client[0]}:{client[1]} failed to ACK: {e}")
-
-                else:
-                    cs.sendto(self.DataPacket(block).packet, client)
-                    if self.verbose:
-                        print(f"[{block}] 0 bytes sent")
-
-                    try:
-                        self.wait_for_ack(cs, block)
-                    except ValueError as e:
-                        print(f"Client {client[0]}:{client[1]} failed to ACK: {e}")
-
-            if self.verbose:
-                print("Transfer complete")
-            cs.close()
+                if self.verbose:
+                    print(f"Client requested file: {file}")
+                if self.serve(cs, client, rrq, file) and self.verbose:
+                    print("Transfer complete")
+            except ValueError as e:
+                print(f"Transfer of {rrq.filename} to {client[0]}:{client[1]} failed: {e}")
+            finally:
+                cs.close()
 
 class QemuRunner:
     def __init__(self, *, tmpdir, logfile=None, ci_script=None, ci_downloads=[]):
