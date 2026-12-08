@@ -324,6 +324,10 @@ class TftpServer:
         def __init__(self, request, file):
             self.packet = struct.pack(">H", TftpServer.TftpOpcode.OACK.value) + request.get_options_ack(file)
 
+    # Seconds to wait for an ACK before retransmitting, and how many times to try.
+    TIMEOUT = 1
+    RETRIES = 5
+
     def wait_for_ack(self, cs, client, first, last):
         """Wait for an ACK of a block in [first, last]; return the (unwrapped) block number."""
         while True:
@@ -341,14 +345,25 @@ class TftpServer:
                 error = TftpServer.Error(buf=reply)
                 raise ValueError(f"Received error code {error.code}: {error.message}")
 
+    def send_with_retry(self, cs, client, packets, first, last):
+        """Send packets and wait for an ACK in [first, last], retransmitting on timeout."""
+        for _ in range(self.RETRIES):
+            for packet in packets:
+                cs.sendto(packet, client)
+            try:
+                return self.wait_for_ack(cs, client, first, last)
+            except TimeoutError:
+                continue
+        raise TimeoutError(f"no ACK for block {last} after {self.RETRIES} attempts")
+
     def serve(self, cs, client, rrq, file):
         """Transfer file to client; return False if the client aborted after the OACK."""
         if rrq.opts:
             # RFC 2347: the client either ACKs the OACK with block 0, or replies with
             # an ERROR if it only wanted the option values (e.g. a tsize probe).
-            cs.sendto(TftpServer.OptionsAck(rrq, file).packet, client)
+            oack = TftpServer.OptionsAck(rrq, file).packet
             try:
-                self.wait_for_ack(cs, client, 0, 0)
+                self.send_with_retry(cs, client, [oack], 0, 0)
             except ValueError as e:
                 if self.verbose:
                     print(f"Client {client[0]}:{client[1]} aborted after OACK: {e}")
@@ -365,9 +380,7 @@ class TftpServer:
                 last = min(first + windowsize - 1, last_block)
                 f.seek((first - 1) * blksize)
                 packets = [self.DataPacket(block, f.read(blksize)).packet for block in range(first, last + 1)]
-                for packet in packets:
-                    cs.sendto(packet, client)
-                acked = self.wait_for_ack(cs, client, first, last)
+                acked = self.send_with_retry(cs, client, packets, first, last)
                 if self.verbose:
                     print(f"[{first}-{acked}] acknowledged")
                 # On a partial ACK of the window, continue after the last acked block.
@@ -392,6 +405,7 @@ class TftpServer:
 
             cs = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
             cs.bind(("0.0.0.0", 0))
+            cs.settimeout(self.TIMEOUT)
             if self.verbose:
                 print(f"Serving client {client[0]}:{client[1]} on port {cs.getsockname()[1]}")
 
@@ -413,7 +427,7 @@ class TftpServer:
                     print(f"Client requested file: {file}")
                 if self.serve(cs, client, rrq, file) and self.verbose:
                     print("Transfer complete")
-            except ValueError as e:
+            except (ValueError, TimeoutError) as e:
                 print(f"Transfer of {rrq.filename} to {client[0]}:{client[1]} failed: {e}")
             finally:
                 cs.close()
