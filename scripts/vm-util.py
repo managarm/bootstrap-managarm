@@ -286,9 +286,8 @@ class TftpServer:
             res = b""
 
             if self.tsize is not None:
-                tsize_res = str(self.tsize) if self.tsize > 0 else str(f.stat().st_size)
-
-                res += b"tsize\0" + tsize_res.encode("ascii") + b"\0"
+                # For reads, the client sends tsize=0 and we reply with the actual size.
+                res += b"tsize\0" + str(f.stat().st_size).encode("ascii") + b"\0"
 
             if self.blksize is not None:
                 res += b"blksize\0" + str(self.blksize).encode("ascii") + b"\0"
@@ -372,14 +371,21 @@ class TftpServer:
             if rrq.opts:
                 cs.sendto(TftpServer.OptionsAck(rrq, file).packet, client)
 
-            if rrq.tsize == 0:
-                continue
+                # RFC 2347: the client either ACKs the OACK with block 0, or replies with
+                # an ERROR if it only wanted the option values (e.g. a tsize probe).
+                try:
+                    self.wait_for_ack(cs, 0)
+                except ValueError as e:
+                    if self.verbose:
+                        print(f"Client {client[0]}:{client[1]} aborted after OACK: {e}")
+                    cs.close()
+                    continue
 
             if self.verbose:
                 print(f"Client requested file: {file}")
             with open(file, "rb") as f:
                 block = 1
-                total_bytes = min(file.stat().st_size, rrq.tsize or file.stat().st_size)
+                total_bytes = file.stat().st_size
 
                 for _ in range(total_bytes // rrq.get_blksize()):
                     data = f.read(rrq.get_blksize())
