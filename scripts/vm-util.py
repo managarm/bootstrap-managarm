@@ -299,7 +299,8 @@ class TftpServer:
 
     class DataPacket:
         def __init__(self, block, data=b""):
-            self.packet = struct.pack(">HH", TftpServer.TftpOpcode.DATA.value, block) + data
+            # Block numbers are 16 bits wide and wrap around for large files.
+            self.packet = struct.pack(">HH", TftpServer.TftpOpcode.DATA.value, block & 0xFFFF) + data
 
     class Error:
         def __init__(self, code=0, msg=None, buf=None):
@@ -329,7 +330,7 @@ class TftpServer:
             opcode = TftpServer.TftpOpcode(struct.unpack(">H", reply[:2])[0])
             if opcode == TftpServer.TftpOpcode.ACK:
                 ack_block = struct.unpack(">H", reply[2:])[0]
-                if ack_block == block:
+                if ack_block == block & 0xFFFF:
                     break
             elif opcode == TftpServer.TftpOpcode.ERROR:
                 error = TftpServer.Error(buf=reply)
