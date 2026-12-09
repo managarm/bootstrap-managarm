@@ -13,7 +13,7 @@ packages:
     source:
       subdir: meta-sources
       version: '1.0'
-    revision: 23
+    revision: 24
     config_files:
       - '/etc/passwd'
       - '/etc/group'
@@ -21,6 +21,9 @@ packages:
       - '/etc/gshadow'
       - '/etc/hosts'
       - '/etc/resolv.conf'
+    file_attrs:
+      - include: ['/etc/shadow', '/etc/gshadow']
+        mode: '0600'
     configure: []
     build:
       # Create initial directories; provision-sysroot.py --base-dirs creates the mount points
