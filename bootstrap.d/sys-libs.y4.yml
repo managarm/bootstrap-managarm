@@ -764,7 +764,7 @@ packages:
       - mlibc
       - libxcrypt
       - gdbm
-    revision: 5
+    revision: 6
     configure:
       - args:
         - 'meson'
@@ -788,6 +788,10 @@ packages:
       # Touch empty directories to ensure they are packaged
       - args: ['touch', '@THIS_COLLECT_DIR@/etc/security/namespace.d/.keep']
       - args: ['touch', '@THIS_COLLECT_DIR@/etc/security/limits.d/.keep']
+    file_attrs:
+      # Lets unprivileged programs (e.g., screen lockers) verify passwords against /etc/shadow.
+      - include: ['/usr/sbin/unix_chkpwd']
+        mode: '4755'
 
   - name: readline
     labels: [aarch64, riscv64]
