@@ -31,7 +31,7 @@ packages:
       - libxcrypt
       - openssl
       - pam
-    revision: 1
+    revision: 2
     configure:
       - args:
         - '@THIS_SOURCE_DIR@/configure'
@@ -52,8 +52,7 @@ packages:
         - '--without-opie'
     build:
       - args: ['make', '-j@PARALLELISM@']
-      # PACKAGING HACK, THIS MAKES SUDO NOT WORK!
-      # SUDO NEEDS ACTUAL PROPER PERMS AND OWNERSHIP ON DISK!
+      # The build cannot chown to root; file_attrs sets the owner when packing.
       - args: ['make', 'INSTALL_OWNER=', 'install']
         environ:
           DESTDIR: '@THIS_COLLECT_DIR@'
@@ -65,9 +64,9 @@ packages:
     subpackages:
       - name: sudo-dbg
         include: ['/usr/lib/debug/**']
-    scripts:
-      post_install:
-        - args: ['chmod', 'u+s', '/usr/bin/sudo']
+    file_attrs:
+      - include: ['/usr/bin/sudo']
+        mode: '4755'
 
   - name: sysklogd
     architecture: '@OPTION:arch@'
