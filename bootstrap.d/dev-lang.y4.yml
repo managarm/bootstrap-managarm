@@ -159,6 +159,24 @@ tools:
               CARGO_HOME: '@THIS_BUILD_DIR@/cargo-home'
               BOOTSTRAP_SKIP_TARGET_SANITY: '1'
             isolate_network: false
+      - name: rustfmt
+        tools_required:
+          - tool: host-rust
+            stage_dependencies: [compiler]
+        compile:
+          - args: ['python3', '@THIS_SOURCE_DIR@/x.py', 'build', 'rustfmt', '--stage', '2', '-j', '@PARALLELISM@']
+            cargo_home: false
+            isolate_network: false
+            environ:
+              CARGO_HOME: '@THIS_BUILD_DIR@/cargo-home'
+              BOOTSTRAP_SKIP_TARGET_SANITY: '1'
+        install:
+          - args: ['python3', '@THIS_SOURCE_DIR@/x.py', 'install', 'rustfmt', '-j', '@PARALLELISM@']
+            cargo_home: false
+            environ:
+              CARGO_HOME: '@THIS_BUILD_DIR@/cargo-home'
+              BOOTSTRAP_SKIP_TARGET_SANITY: '1'
+            isolate_network: false
 
   - name: host-cargo
     architecture: noarch
