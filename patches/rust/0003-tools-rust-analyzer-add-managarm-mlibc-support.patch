@@ -4,11 +4,11 @@ Date: Thu, 28 Aug 2025 22:29:30 +0200
 Subject: [PATCH 3/5] tools/rust-analyzer: add managarm/mlibc support
 
 ---
- .../crates/ide-completion/src/completions/attribute/cfg.rs     | 3 ++-
- 1 file changed, 2 insertions(+), 1 deletion(-)
+ .../crates/ide-completion/src/completions/attribute/cfg.rs     | 5 +++--
+ 1 file changed, 3 insertions(+), 2 deletions(-)
 
 diff --git a/src/tools/rust-analyzer/crates/ide-completion/src/completions/attribute/cfg.rs b/src/tools/rust-analyzer/crates/ide-completion/src/completions/attribute/cfg.rs
-index 1672e8e7..83394d06 100644
+index 1672e8e7..c5061e47 100644
 --- a/src/tools/rust-analyzer/crates/ide-completion/src/completions/attribute/cfg.rs
 +++ b/src/tools/rust-analyzer/crates/ide-completion/src/completions/attribute/cfg.rs
 @@ -112,7 +112,7 @@ pub(crate) fn complete_cfg(acc: &mut Completions, ctx: &CompletionContext<'_, '_
@@ -16,9 +16,10 @@ index 1672e8e7..83394d06 100644
  ];
  
 -const KNOWN_ENV: [&str; 7] = ["eabihf", "gnu", "gnueabihf", "msvc", "relibc", "sgx", "uclibc"];
-+const KNOWN_ENV: [&str; 7] = ["eabihf", "gnu", "gnueabihf", "msvc", "relibc", "sgx", "uclibc", "mlibc"];
++const KNOWN_ENV: [&str; 8] = ["eabihf", "gnu", "gnueabihf", "msvc", "relibc", "sgx", "uclibc", "mlibc"];
  
- const KNOWN_OS: [&str; 20] = [
+-const KNOWN_OS: [&str; 20] = [
++const KNOWN_OS: [&str; 21] = [
      "cuda",
 @@ -135,6 +135,7 @@ pub(crate) fn complete_cfg(acc: &mut Completions, ctx: &CompletionContext<'_, '_
      "unknown",
