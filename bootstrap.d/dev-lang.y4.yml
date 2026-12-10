@@ -159,6 +159,24 @@ tools:
               CARGO_HOME: '@THIS_BUILD_DIR@/cargo-home'
               BOOTSTRAP_SKIP_TARGET_SANITY: '1'
             isolate_network: false
+      - name: rustfmt
+        tools_required:
+          - tool: host-rust
+            stage_dependencies: [compiler]
+        compile:
+          - args: ['python3', '@THIS_SOURCE_DIR@/x.py', 'build', 'rustfmt', '--stage', '2', '-j', '@PARALLELISM@']
+            cargo_home: false
+            isolate_network: false
+            environ:
+              CARGO_HOME: '@THIS_BUILD_DIR@/cargo-home'
+              BOOTSTRAP_SKIP_TARGET_SANITY: '1'
+        install:
+          - args: ['python3', '@THIS_SOURCE_DIR@/x.py', 'install', 'rustfmt', '-j', '@PARALLELISM@']
+            cargo_home: false
+            environ:
+              CARGO_HOME: '@THIS_BUILD_DIR@/cargo-home'
+              BOOTSTRAP_SKIP_TARGET_SANITY: '1'
+            isolate_network: false
 
   - name: host-cargo
     architecture: noarch
@@ -195,6 +213,68 @@ tools:
         - '--root'
         - '@PREFIX@'
         isolate_network: false
+
+  - name: host-rust-analyzer
+    architecture: noarch
+    labels: [aarch64, riscv64]
+    from_source: rust
+    tools_required:
+      - tool: host-rust
+        recursive: true
+      - tool: host-cargo
+        recursive: true
+      - tool: system-gcc # GCC is used for linking
+        recursive: true
+    revision: 1
+    compile:
+      - args:
+        - 'cargo'
+        - 'install'
+        - '--locked'
+        - '--target'
+        - 'x86_64-unknown-linux-gnu'
+        - '--target-dir'
+        - '@THIS_BUILD_DIR@'
+        - '--path'
+        - '@THIS_SOURCE_DIR@/src/tools/rust-analyzer/crates/rust-analyzer'
+        - '-j@PARALLELISM@'
+        - '--root'
+        - '@PREFIX@'
+        cargo_home: false
+        environ:
+          CARGO_HOME: '@THIS_BUILD_DIR@/cargo-home'
+        isolate_network: false
+      - args:
+        - 'cargo'
+        - 'install'
+        - '--locked'
+        - '--target'
+        - 'x86_64-unknown-linux-gnu'
+        - '--target-dir'
+        - '@THIS_BUILD_DIR@'
+        - '--path'
+        - '@THIS_SOURCE_DIR@/src/tools/rust-analyzer/crates/proc-macro-srv-cli'
+        - '--features'
+        - 'sysroot-abi'
+        - '-j@PARALLELISM@'
+        - '--root'
+        - '@THIS_BUILD_DIR@/proc-macro-srv'
+        cargo_home: false
+        environ:
+          CARGO_HOME: '@THIS_BUILD_DIR@/cargo-home'
+        isolate_network: false
+    install:
+      # rust-analyzer looks for its proc-macro server in libexec/, like in a rustup toolchain.
+      - args: ['install', '-D', '@THIS_BUILD_DIR@/proc-macro-srv/bin/rust-analyzer-proc-macro-srv', '@PREFIX@/libexec/rust-analyzer-proc-macro-srv']
+      # Ship the patched std sources in the same layout as rustup's rust-src component.
+      # Our patches point std at the libc port by relative path, which no longer resolves once
+      # relocated. Turn it back into a crates-io dependency, the [patch.crates-io] table of our
+      # cargo-home then provides the port.
+      - args: |
+          mkdir -p @PREFIX@/lib/rustlib/src/rust
+          git -C @THIS_SOURCE_DIR@ archive HEAD library | tar -x -C @PREFIX@/lib/rustlib/src/rust
+          sed -i "/^libc = { path = '..\/..\/rust-libc' }$/d" @PREFIX@/lib/rustlib/src/rust/library/Cargo.toml
+          sed -i 's|^libc = { path = "../../../rust-libc",|libc = { version = "0.2",|' @PREFIX@/lib/rustlib/src/rust/library/std/Cargo.toml
 
   - name: host-vala
     architecture: noarch
