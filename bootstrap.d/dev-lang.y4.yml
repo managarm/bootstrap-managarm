@@ -67,7 +67,7 @@ tools:
       - host-llvm-toolchain
       - host-python
       - host-libffi
-    revision: 5
+    revision: 6
     stages:
       - name: config
         compile:
