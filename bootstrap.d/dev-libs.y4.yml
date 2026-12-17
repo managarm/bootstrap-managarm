@@ -559,6 +559,42 @@ packages:
       - name: double-conversion-dbg
         include: ['/usr/lib/debug/**']
 
+  - name: duktape
+    architecture: '@OPTION:arch@'
+    metadata:
+      summary: Embeddable JavaScript engine
+      description: Duktape is a compact, portable JavaScript engine designed for embedding in applications.
+      spdx: 'MIT'
+      website: 'https://duktape.org/'
+      maintainer: "Dennis Bonke <dennis@managarm.org>"
+      categories: ['dev-libs']
+    source:
+      subdir: ports
+      url: 'https://duktape.org/duktape-2.7.0.tar.xz'
+      format: 'tar.xz'
+      extract_path: 'duktape-2.7.0'
+      checksum: 'blake2b:da5eea88758201177f32c5611a3757433ef1b0173d6430eff1f067abd7535f3e4b9c3717290fbd8475827a53f7a2a74818287a65e563f14e91761f5cd0fe30d5'
+      version: '2.7.0'
+    tools_required:
+      - system-gcc
+    pkgs_required:
+      - mlibc
+    revision: 1
+    configure:
+      - args: ['cp', '-r', '@THIS_SOURCE_DIR@/.', '@THIS_BUILD_DIR@']
+      - args: ['sed', '-i', 's/-Os/-O2/', 'Makefile.sharedlibrary']
+      # mlibc does not implement the %c directive used by Duktape's date parser.
+      - args: ['sed', '-i', '/^#define DUK_USE_DATE_PRS_STRPTIME$/d', 'src/duk_config.h']
+    build:
+      - args: ['make', '-f', 'Makefile.sharedlibrary', '-j@PARALLELISM@',
+          'CC=@OPTION:arch-triple@-gcc', 'INSTALL_PREFIX=/usr']
+      - args: ['make', '-f', 'Makefile.sharedlibrary', 'CC=@OPTION:arch-triple@-gcc',
+          'INSTALL_PREFIX=/usr', 'DESTDIR=@THIS_COLLECT_DIR@', 'install']
+      - args: ['@SOURCE_ROOT@/scripts/split-debug.py', '--binutils', '@THIS_COLLECT_DIR@']
+    subpackages:
+      - name: duktape-dbg
+        include: ['/usr/lib/debug/**']
+
   - name: elfutils
     architecture: '@OPTION:arch@'
     metadata:
