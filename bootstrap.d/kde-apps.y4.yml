@@ -211,3 +211,72 @@ packages:
     subpackages:
       - name: konsole-dbg
         include: ['/usr/lib/debug/**']
+
+  - name: okular
+    architecture: '@OPTION:arch@'
+    metadata:
+      summary: Universal document viewer based on KDE Frameworks
+      description: This package provides a KDE Frameworks-based document viewer.
+      spdx: 'GPL-2.0-only'
+      website: 'https://okular.kde.org/'
+      maintainer: "Dennis Bonke <dennis@managarm.org>"
+      categories: ['kde-apps']
+    source:
+      subdir: 'ports'
+      git: 'https://github.com/KDE/okular.git'
+      tag: 'v26.04.3'
+      version: '26.04.3'
+    tools_required:
+      - system-gcc
+      - host-cmake
+      - host-qt6
+      - host-ecm
+      - host-kconfig
+    pkgs_required:
+      - mlibc
+      - kbookmarks
+      - kconfig
+      - kcoreaddons
+      - ki18n
+      - kiconthemes
+      - kio
+      - kparts
+      - kwallet
+      - kwindowsystem
+      - poppler
+      - purpose
+      - qtbase6
+      - qtsvg6
+      - threadweaver
+    revision: 1
+    configure:
+      - args:
+        - 'cmake'
+        - '-GNinja'
+        - '-DCMAKE_INSTALL_PREFIX=/usr'
+        - '-DCMAKE_TOOLCHAIN_FILE=@SOURCE_ROOT@/scripts/CMakeToolchain-@OPTION:arch-triple@.txt'
+        - '-DECM_DIR=@BUILD_ROOT@/tools/host-ecm'
+        - '-DCMAKE_BUILD_TYPE=RelWithDebInfo'
+        ### from ecm.class
+        - '-DQT_MAJOR_VERSION=6'
+        - '-DBUILD_TESTING=OFF'
+        - '-DBUILD_QCH=FALSE'
+        - '-DKDE_INSTALL_USE_QT_SYS_PATHS=ON'
+        - '-DKDE_INSTALL_QMLDIR=/usr/lib/qt6/qml'
+        - '-DKDE_INSTALL_PLUGINDIR=/usr/lib/qt6/plugins'
+        - '-DKDE_INSTALL_QTPLUGINDIR=/usr/lib/qt6/plugins'
+        ### end ecm.class
+        - '-DFORCE_NOT_REQUIRED_DEPENDENCIES=KF6DocTools;DjVuLibre;EPub;Discount;QMobipocket6;LibSpectre;KExiv2Qt6' # We don't package these yet
+        - '-DCMAKE_DISABLE_FIND_PACKAGE_Phonon4Qt6=ON'
+        - '-DOKULAR_UI=desktop'
+        - '-DKF6_HOST_TOOLING=@BUILD_ROOT@/tools/host-kconfig/lib/x86_64-linux-gnu/cmake/'
+        - '@THIS_SOURCE_DIR@'
+    build:
+      - args: ['ninja']
+      - args: ['ninja', 'install']
+        environ:
+          DESTDIR: '@THIS_COLLECT_DIR@'
+      - args: ['@SOURCE_ROOT@/scripts/split-debug.py', '--binutils', '@THIS_COLLECT_DIR@']
+    subpackages:
+      - name: okular-dbg
+        include: ['/usr/lib/debug/**']
