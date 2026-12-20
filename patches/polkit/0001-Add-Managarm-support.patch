@@ -1,0 +1,155 @@
+From ddd694d4caf4d68d14ce34bac61408dac2a68a71 Mon Sep 17 00:00:00 2001
+From: Dennis Bonke <admin@dennisbonke.com>
+Date: Sun, 20 Dec 2026 16:45:09 +0100
+Subject: [PATCH] Add Managarm support
+
+Signed-off-by: Dennis Bonke <admin@dennisbonke.com>
+---
+ meson.build                                      |  2 +-
+ src/polkit/polkitunixprocess.c                   | 16 +++++++++++++++-
+ .../polkitbackendinteractiveauthority.c          | 12 ++++++------
+ src/programs/pkexec.c                            |  4 ++--
+ 4 files changed, 24 insertions(+), 10 deletions(-)
+
+diff --git a/meson.build b/meson.build
+index 963df6e..06359d9 100644
+--- a/meson.build
++++ b/meson.build
+@@ -212,7 +212,7 @@ if enable_logind
+ endif
+ config_data.set('HAVE_LIBSYSTEMD', enable_logind)
+ 
+-config_data.set('HAVE_PIDFD_OPEN', cc.get_define('SYS_pidfd_open', prefix: '#include <sys/syscall.h>') != '')
++config_data.set('HAVE_PIDFD_OPEN', cc.has_function('pidfd_open', prefix: '#include <sys/pidfd.h>'))
+ 
+ # systemd unit / sysuser / tmpfiles.d file installation directories
+ systemdsystemunitdir = get_option('systemdsystemunitdir')
+diff --git a/src/polkit/polkitunixprocess.c b/src/polkit/polkitunixprocess.c
+index 5d82272..17011bd 100644
+--- a/src/polkit/polkitunixprocess.c
++++ b/src/polkit/polkitunixprocess.c
+@@ -44,8 +44,10 @@
+ #ifdef HAVE_OPENBSD
+ #include <sys/sysctl.h>
+ #endif
+-#ifdef HAVE_PIDFD_OPEN
++#if defined(HAVE_PIDFD_OPEN) && !defined(__mlibc__)
+ #include <sys/syscall.h>
++#elif defined(HAVE_PIDFD_OPEN) && defined(__mlibc__)
++#include <sys/pidfd.h>
+ #endif /* HAVE_PIDFD_OPEN */
+ #include <stdlib.h>
+ #include <string.h>
+@@ -391,7 +393,11 @@ polkit_unix_process_constructed (GObject *object)
+ #ifdef HAVE_PIDFD_OPEN
+   if (process->pid > 0 && process->pidfd < 0)
+     {
++#ifndef __mlibc__
+       gint pidfd = (int) syscall (SYS_pidfd_open, process->pid, 0);
++#else
++      gint pidfd = pidfd_open(process->pid, 0);
++#endif
+       if (pidfd >= 0)
+         {
+           process->pidfd = pidfd;
+@@ -847,7 +853,11 @@ polkit_unix_process_set_pid (PolkitUnixProcess *process,
+     }
+   if (pid > 0)
+     {
++#ifndef __mlibc__
+       gint pidfd = (int) syscall (SYS_pidfd_open, process->pid, 0);
++#else
++      gint pidfd = pidfd_open(process->pid, 0);
++#endif
+       if (pidfd >= 0)
+         {
+           GError *error;
+@@ -1781,7 +1791,11 @@ get_ppidfd_for_pidfd (gint     pidfd,
+    */
+   if (ppid > 1)
+     {
++#ifndef __mlibc__
+       ppidfd = (int) syscall (SYS_pidfd_open, ppid, 0);
++#else
++      ppidfd = pidfd_open(ppid, 0);
++#endif
+ 
+       /* Ensure the processes are still running */
+       if (ppidfd >= 0 &&
+diff --git a/src/polkitbackend/polkitbackendinteractiveauthority.c b/src/polkitbackend/polkitbackendinteractiveauthority.c
+index 91ac7fd..5392513 100644
+--- a/src/polkitbackend/polkitbackendinteractiveauthority.c
++++ b/src/polkitbackend/polkitbackendinteractiveauthority.c
+@@ -30,7 +30,7 @@
+ #include <string.h>
+ #include <glib/gstdio.h>
+ #include <locale.h>
+-#ifdef __linux__
++#if defined(__linux__) || defined(__managarm__)
+ #include <fcntl.h>
+ #include <sys/stat.h>
+ #endif
+@@ -3375,7 +3375,7 @@ convert_temporary_authorization_subject (PolkitSubject *subject)
+     }
+ }
+ 
+-#ifdef __linux__
++#if defined(__linux__) || defined(__managarm__)
+ static time_t
+ parse_boottime (void)
+ {
+@@ -3412,7 +3412,7 @@ parse_boottime (void)
+ 
+   return btime;
+ }
+-#endif /* __linux__ */
++#endif /* __linux__ || __managarm__ */
+ 
+ /* See the comment at the top of polkitunixprocess.c */
+ static gboolean
+@@ -3421,7 +3421,7 @@ subject_equal_for_authz (PolkitSubject *a,
+ {
+   if (!polkit_subject_equal (a, b))
+     {
+-#ifdef __linux__
++#if defined(__linux__) || defined(__managarm__)
+       PolkitSubject *parent = NULL;
+       gchar *ctty_path = NULL;
+ 
+@@ -3527,9 +3527,9 @@ error:
+       g_free (ctty_path);
+       g_object_unref (parent);
+       return FALSE;
+-#else /* __linux__ */
++#else /* __linux__ || __managarm__ */
+       return FALSE;
+-#endif /* __linux__ */
++#endif /* __linux__ || __managarm__ */
+     }
+ 
+   /* Now special case unix processes, as we want to protect against
+diff --git a/src/programs/pkexec.c b/src/programs/pkexec.c
+index 9028fe5..2ba8d03 100644
+--- a/src/programs/pkexec.c
++++ b/src/programs/pkexec.c
+@@ -29,7 +29,7 @@
+ #include <pwd.h>
+ #include <errno.h>
+ 
+-#ifdef __linux__
++#if defined(__linux__) || defined(__managarm__)
+ #include <sys/prctl.h>
+ #endif
+ 
+@@ -783,7 +783,7 @@ main (int argc, char *argv[])
+     }
+ 
+   /* make sure we are nuked if the parent process dies */
+-#if defined(__linux__)
++#if defined(__linux__) || defined(__managarm__)
+   if (prctl (PR_SET_PDEATHSIG, SIGTERM) != 0)
+     {
+       g_printerr ("prctl(PR_SET_PDEATHSIG, SIGTERM) failed: %s\n", g_strerror (errno));
+-- 
+2.55.0
+
