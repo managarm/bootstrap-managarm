@@ -405,7 +405,7 @@ tools:
       - host-kwindowsystem
       - host-ninja
       - host-qt6
-    revision: 2
+    revision: 3
     configure:
       - args:
         - 'cmake'
@@ -1591,8 +1591,10 @@ packages:
     pkgs_required:
       - mlibc
       - kcoreaddons
+      - kwindowsystem
       - qtbase6
-    revision: 4
+      - polkit-qt
+    revision: 5
     configure:
       - args:
         - 'cmake'
