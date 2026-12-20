@@ -146,15 +146,20 @@ packages:
       - discover
       - dolphin
       - kactivitymanagerd
+      - kate
       - kcalc
       - konsole
+      - kscreen
+      - okular
       - plasma-desktop
       - plasma-integration
+      - polkit-kde-agent
       - qqc2-breeze-style
       - qqc2-desktop-style
       - qtcharts6
       - sddm
+      - sddm-kcm
       - systemsettings
-    revision: 1
+    revision: 2
     configure: []
     build: []
