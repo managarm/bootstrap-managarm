@@ -1,0 +1,28 @@
+From cf1dd6b1e30f86203b6f7c69695d58fb70c9a9d1 Mon Sep 17 00:00:00 2001
+From: Dennis Bonke <admin@dennisbonke.com>
+Date: Sun, 20 Dec 2026 15:58:52 +0100
+Subject: [PATCH] Fix null pointer
+
+Signed-off-by: Dennis Bonke <admin@dennisbonke.com>
+---
+ addons/project/kateproject.cpp | 4 ++--
+ 1 file changed, 2 insertions(+), 2 deletions(-)
+
+diff --git a/addons/project/kateproject.cpp b/addons/project/kateproject.cpp
+index 8bf3e46..904dc92 100644
+--- a/addons/project/kateproject.cpp
++++ b/addons/project/kateproject.cpp
+@@ -638,8 +638,8 @@ QStandardItem *KateProject::itemForPath(const QString &path) const
+ {
+     auto findInParent = [](const QString &name, QStandardItem *parent) {
+         for (int i = 0; i < parent->rowCount(); ++i) {
+-            if (parent->child(i)->text() == name) {
+-                return parent->child(i);
++            if (auto *child = parent->child(i); child && child->text() == name) {
++                return child;
+             }
+         }
+         return static_cast<QStandardItem *>(nullptr);
+-- 
+2.55.0
+

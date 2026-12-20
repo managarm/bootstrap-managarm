@@ -71,6 +71,64 @@ packages:
       - name: dolphin-dbg
         include: ['/usr/lib/debug/**']
 
+  - name: kate
+    architecture: '@OPTION:arch@'
+    metadata:
+      summary: Multi-document editor with network transparency, Plasma integration and more
+      description: This package contains an advanced KDE Frameworks-based graphical text editor.
+      spdx: 'GPL-2.0-only'
+      website: 'https://kate-editor.org/'
+      maintainer: "Dennis Bonke <dennis@managarm.org>"
+      categories: ['kde-apps']
+    source:
+      subdir: 'ports'
+      git: 'https://github.com/KDE/kate.git'
+      tag: 'v26.04.3'
+      version: '26.04.3'
+    tools_required:
+      - system-gcc
+      - host-cmake
+      - host-qt6
+      - host-ecm
+    pkgs_required:
+      - mlibc
+      - git # The projects plugin wants git at runtime
+      - kcoreaddons
+      - kcrash
+      - kguiaddons
+      - ki18n
+      - kiconthemes
+      - ktexteditor
+      - qtbase6
+    revision: 1
+    configure:
+      - args:
+        - 'cmake'
+        - '-GNinja'
+        - '-DCMAKE_INSTALL_PREFIX=/usr'
+        - '-DCMAKE_TOOLCHAIN_FILE=@SOURCE_ROOT@/scripts/CMakeToolchain-@OPTION:arch-triple@.txt'
+        - '-DECM_DIR=@BUILD_ROOT@/tools/host-ecm'
+        - '-DCMAKE_BUILD_TYPE=RelWithDebInfo'
+        ### from ecm.class
+        - '-DQT_MAJOR_VERSION=6'
+        - '-DBUILD_TESTING=OFF'
+        - '-DBUILD_QCH=FALSE'
+        - '-DKDE_INSTALL_USE_QT_SYS_PATHS=ON'
+        - '-DKDE_INSTALL_QMLDIR=/usr/lib/qt6/qml'
+        - '-DKDE_INSTALL_PLUGINDIR=/usr/lib/qt6/plugins'
+        - '-DKDE_INSTALL_QTPLUGINDIR=/usr/lib/qt6/plugins'
+        ### end ecm.class
+        - '@THIS_SOURCE_DIR@'
+    build:
+      - args: ['ninja']
+      - args: ['ninja', 'install']
+        environ:
+          DESTDIR: '@THIS_COLLECT_DIR@'
+      - args: ['@SOURCE_ROOT@/scripts/split-debug.py', '--binutils', '@THIS_COLLECT_DIR@']
+    subpackages:
+      - name: kate-dbg
+        include: ['/usr/lib/debug/**']
+
   - name: kcalc
     architecture: '@OPTION:arch@'
     metadata:
