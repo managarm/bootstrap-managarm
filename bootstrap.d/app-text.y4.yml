@@ -119,6 +119,102 @@ packages:
         environ:
           DESTDIR: '@THIS_COLLECT_DIR@'
 
+  - name: poppler
+    architecture: '@OPTION:arch@'
+    metadata:
+      summary: PDF rendering library based on the xpdf-3.0 code base
+      description: This package contains a PDF rendering library and command line tools used to manipulate PDF files. This is useful for providing PDF rendering functionality as a shared library.
+      spdx: 'GPL-2.0-only'
+      website: 'https://poppler.freedesktop.org/'
+      maintainer: "Dennis Bonke <dennis@managarm.org>"
+      categories: ['app-text']
+    source:
+      subdir: ports
+      git: 'https://gitlab.freedesktop.org/poppler/poppler.git'
+      tag: 'poppler-26.12.0'
+      version: '26.12.0'
+    tools_required:
+      - system-gcc
+      - host-cmake
+      - host-qt6
+      - virtual: pkgconfig-for-target
+        triple: '@OPTION:arch-triple@'
+      - host-mlibc
+      - host-gobject-introspection
+      - host-python
+      - host-glib
+    pkgs_required:
+      - mlibc
+      - brotli
+      - fontconfig
+      - freetype
+      - gobject-introspection
+      - harfbuzz
+      - lcms
+      - libtiff
+      - qtbase6
+      # - curl
+      # - boost
+      # - nss # NSPR out of date
+    revision: 1
+    configure:
+      - args:
+        - 'cmake'
+        - '-GNinja'
+        - '-DCMAKE_TOOLCHAIN_FILE=@SOURCE_ROOT@/scripts/CMakeToolchain-@OPTION:arch-triple@.txt'
+        - '-DQT_HOST_PATH=@BUILD_ROOT@/tools/host-qt6'
+        # Start GOI CMake config
+        - '-DPKG_CONFIG_EXECUTABLE=@OPTION:arch-triple@-pkg-config'
+        - '-DINTROSPECTION_SCANNER=@BUILD_ROOT@/tools/host-gobject-introspection/bin/g-ir-scanner'
+        - '-DINTROSPECTION_COMPILER=@BUILD_ROOT@/tools/host-gobject-introspection/bin/g-ir-compiler'
+        - '-DINTROSPECTION_GENERATE=@BUILD_ROOT@/tools/host-gobject-introspection/bin/g-ir-generate'
+        # End GOI CMake config
+        - '-DCMAKE_BUILD_TYPE=RelWithDebInfo'
+        - '-DCMAKE_INSTALL_PREFIX=/usr'
+        - '-DBUILD_SHARED_LIBS=ON'
+        - '-DENABLE_QT5=OFF'
+        - '-DENABLE_UNSTABLE_API_ABI_HEADERS=ON'
+        - '-DENABLE_GPGME=OFF'
+        - '-DENABLE_NSS3=OFF' # NSPR out of date
+        - '-DENABLE_BOOST=OFF' # Boost needs libraries
+        - '-DENABLE_LIBOPENJPEG=OFF' # We don't ship this
+        - '-DENABLE_LIBCURL=OFF' # Out of date
+        - '@THIS_SOURCE_DIR@'
+        environ:
+          # Same as below
+          RUN_WRAPPER_LD_LIBRARY_PATH: '@BUILD_ROOT@/tools/host-mlibc/lib:@SYSROOT_DIR@/usr/lib:@SYSROOT_DIR@/usr/lib64:@THIS_BUILD_DIR@/girepository'
+          RUN_WRAPPER_INTERP: '@BUILD_ROOT@/tools/host-mlibc/lib/ld.so'
+    build:
+      - args: ['ninja']
+        environ:
+          # Make python load host libraries instead of the ones in the rootfs
+          LD_LIBRARY_PATH: '@BUILD_ROOT@/tools/host-glib/lib:@BUILD_ROOT@/tools/host-glib/lib/x86_64-linux-gnu:@BUILD_ROOT@/tools/host-gobject-introspection/lib/x86_64-linux-gnu'
+          # Library path for our run-wrapper that allows it to load managarm libraries
+          RUN_WRAPPER_LD_LIBRARY_PATH: '@BUILD_ROOT@/tools/host-mlibc/lib:@SYSROOT_DIR@/usr/lib:@SYSROOT_DIR@/usr/lib64:@THIS_BUILD_DIR@/girepository'
+          # Similar to above, but using a nasty (but working) hack lets us use a Linux mlibc build to execute an
+          # executable that was cross-compiled for managarm
+          RUN_WRAPPER_INTERP: '@BUILD_ROOT@/tools/host-mlibc/lib/ld.so'
+          # This is a custom environment variable which tells g-ir-scanner what to use instead of ldd
+          # We point it at our native ldd-wrapper that's installed as part of host-gobject-introspection
+          GI_LDD_WRAPPER: ldd-wrapper
+          # This tells g-ir-scanner what program should be used for "cross-launching" the executables it builds
+          GI_CROSS_LAUNCHER: run-wrapper
+          # Path to the introspection data installed by other packages
+          GI_GIR_PATH: '@SYSROOT_DIR@/usr/share/gir-1.0'
+          # Needed for GOI
+          CC: '@OPTION:arch-triple@-gcc'
+          CXX: '@OPTION:arch-triple@-g++'
+          PKG_CONFIG: '@OPTION:arch-triple@-pkg-config'
+          CFLAGS: '-Wl,-rpath,@BUILD_ROOT@/tools/host-mlibc/lib'
+          LDFLAGS: '-Wl,-rpath-link,@SYSROOT_DIR@/usr/lib'
+      - args: ['ninja', 'install']
+        environ:
+          DESTDIR: '@THIS_COLLECT_DIR@'
+      - args: ['@SOURCE_ROOT@/scripts/split-debug.py', '--binutils', '@THIS_COLLECT_DIR@']
+    subpackages:
+      - name: poppler-dbg
+        include: ['/usr/lib/debug/**']
+
   - name: tree
     architecture: '@OPTION:arch@'
     metadata:
