@@ -1469,6 +1469,65 @@ packages:
       - name: plasma-workspace-dbg
         include: ['/usr/lib/debug/**']
 
+  - name: polkit-kde-agent
+    architecture: '@OPTION:arch@'
+    metadata:
+      summary: PolKit agent module for KDE Plasma
+      description: This package provides the PolKit agent module for KDE Plasma.
+      spdx: 'GPL-2.0-only'
+      website: 'https://kde.org/'
+      maintainer: "Dennis Bonke <dennis@managarm.org>"
+      categories: ['kde-plasma']
+    source:
+      subdir: 'ports'
+      git: 'https://github.com/KDE/polkit-kde-agent-1.git'
+      tag: 'v6.6.4'
+      version: '6.6.4'
+    tools_required:
+      - system-gcc
+      - host-cmake
+      - host-ecm
+      - host-qt6
+    pkgs_required:
+      - mlibc
+      - kcoreaddons
+      - kcrash
+      - kdbusaddons
+      - ki18n
+      - knotifications
+      - kwindowsystem
+      - polkit-qt
+      - qtbase6
+      - qtdeclarative6
+    revision: 1
+    configure:
+      - args:
+        - 'cmake'
+        - '-GNinja'
+        - '-DCMAKE_INSTALL_PREFIX=/usr'
+        - '-DCMAKE_TOOLCHAIN_FILE=@SOURCE_ROOT@/scripts/CMakeToolchain-@OPTION:arch-triple@.txt'
+        - '-DECM_DIR=@BUILD_ROOT@/tools/host-ecm'
+        - '-DCMAKE_BUILD_TYPE=RelWithDebInfo'
+        ### from ecm.class
+        - '-DQT_MAJOR_VERSION=6'
+        - '-DBUILD_TESTING=OFF'
+        - '-DBUILD_QCH=FALSE'
+        - '-DKDE_INSTALL_USE_QT_SYS_PATHS=ON'
+        - '-DKDE_INSTALL_QMLDIR=/usr/lib/qt6/qml'
+        - '-DKDE_INSTALL_PLUGINDIR=/usr/lib/qt6/plugins'
+        - '-DKDE_INSTALL_QTPLUGINDIR=/usr/lib/qt6/plugins'
+        ### end ecm.class
+        - '@THIS_SOURCE_DIR@'
+    build:
+      - args: ['ninja']
+      - args: ['ninja', 'install']
+        environ:
+          DESTDIR: '@THIS_COLLECT_DIR@'
+      - args: ['@SOURCE_ROOT@/scripts/split-debug.py', '--binutils', '@THIS_COLLECT_DIR@']
+    subpackages:
+      - name: polkit-kde-agent-dbg
+        include: ['/usr/lib/debug/**']
+
   - name: qqc2-breeze-style
     architecture: '@OPTION:arch@'
     metadata:
