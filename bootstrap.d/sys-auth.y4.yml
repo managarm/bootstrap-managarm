@@ -88,6 +88,49 @@ packages:
       - name: polkit-dbg
         include: ['/usr/lib/debug/**']
 
+  - name: polkit-qt
+    architecture: '@OPTION:arch@'
+    metadata:
+      summary: Qt wrapper around polkit-1 client libraries
+      description: Polkit-Qt provides an API to PolicyKit in the Qt environment.
+      spdx: 'LGPL-2.0-only'
+      website: 'https://api.kde.org/legacy/polkit-qt-1/html/index.html'
+      maintainer: "Dennis Bonke <dennis@managarm.org>"
+      categories: ['sys-auth']
+    source:
+      subdir: 'ports'
+      git: 'https://invent.kde.org/libraries/polkit-qt-1.git'
+      tag: 'v0.201.1'
+      version: '0.201.1'
+    tools_required:
+      - system-gcc
+      - host-cmake
+      - host-qt6
+    pkgs_required:
+      - mlibc
+      - polkit
+      - qtbase6
+    revision: 1
+    configure:
+      - args:
+        - 'cmake'
+        - '-GNinja'
+        - '-DCMAKE_INSTALL_PREFIX=/usr'
+        - '-DCMAKE_TOOLCHAIN_FILE=@SOURCE_ROOT@/scripts/CMakeToolchain-@OPTION:arch-triple@.txt'
+        - '-DCMAKE_BUILD_TYPE=RelWithDebInfo'
+        - '-DQT_MAJOR_VERSION=6'
+        - '-DBUILD_EXAMPLES=OFF'
+        - '@THIS_SOURCE_DIR@'
+    build:
+      - args: ['ninja']
+      - args: ['ninja', 'install']
+        environ:
+          DESTDIR: '@THIS_COLLECT_DIR@'
+      - args: ['@SOURCE_ROOT@/scripts/split-debug.py', '--binutils', '@THIS_COLLECT_DIR@']
+    subpackages:
+      - name: polkit-qt-dbg
+        include: ['/usr/lib/debug/**']
+
   - name: seatd
     architecture: '@OPTION:arch@'
     metadata:
