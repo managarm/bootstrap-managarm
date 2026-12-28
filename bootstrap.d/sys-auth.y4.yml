@@ -31,7 +31,7 @@ packages:
       - libexpat
       - pam
       - systemd
-    revision: 1
+    revision: 2
     configure:
       - args:
         - 'meson'
@@ -84,6 +84,12 @@ packages:
           # Path to the introspection data installed by other packages
           GI_GIR_PATH: '@SYSROOT_DIR@/usr/share/gir-1.0'
       - args: ['@SOURCE_ROOT@/scripts/split-debug.py', '--binutils', '@THIS_COLLECT_DIR@']
+    file_attrs:
+      # Needed for authentication
+      - include: ['/usr/lib/polkit-1/polkit-agent-helper-1']
+        mode: '4755'
+      - include: ['/usr/bin/pkexec']
+        mode: '4755'
     subpackages:
       - name: polkit-dbg
         include: ['/usr/lib/debug/**']
