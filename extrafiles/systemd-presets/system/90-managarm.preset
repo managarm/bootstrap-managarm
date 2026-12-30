@@ -4,6 +4,7 @@ enable dhcpcd.service
 enable sshd.service
 enable sddm.service
 enable ModemManager.service
+enable NetworkManager.service
 enable midgard-agent.service
 
 # Enabled by 90-systemd.preset, but not used on Managarm.
