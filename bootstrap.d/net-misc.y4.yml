@@ -477,6 +477,10 @@ packages:
     subpackages:
       - name: networkmanager-dbg
         include: ['/usr/lib/debug/**']
+    scripts:
+      post_install:
+        # Preset only on the first installation, such that updates keep a user's choice.
+        - args: '[ "$4" = yes ] || systemctl preset NetworkManager.service'
 
   - name: rsync
     architecture: '@OPTION:arch@'
