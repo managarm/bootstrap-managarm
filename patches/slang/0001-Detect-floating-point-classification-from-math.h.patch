@@ -1,0 +1,43 @@
+From: Dennis Bonke <admin@dennisbonke.com>
+Subject: [PATCH] Detect floating-point classification from math.h
+
+The C99 isinf and isnan interfaces can be macros. Test calls through
+math.h so systems providing macros do not fall back to legacy finite.
+
+diff --git a/autoconf/configure.ac b/autoconf/configure.ac
+index e49b34dc..f06ee278 100644
+--- a/autoconf/configure.ac
++++ b/autoconf/configure.ac
+@@ -143,9 +143,7 @@ times gmtime mktime gettimeofday \
+ gmtime_r ctime_r localtime_r \
+ strtod atoll strtoll \
+ issetugid \
+-isnan \
+ finite \
+-isinf \
+ round \
+ siglongjmp \
+ fork waitpid \
+@@ -157,6 +155,22 @@ utime utimes \
+ ttyname ttyname_r \
+ )
+ 
++dnl# The C99 classification interfaces may be macros in <math.h>.
++m4_foreach_w([classifier], [isnan isinf], [
++  AC_CACHE_CHECK([for classifier in <math.h>], [jd_cv_math_]classifier, [
++    AC_LINK_IFELSE([AC_LANG_PROGRAM([[#include <math.h>]], [[
++      volatile double x = 0.0;
++#ifndef ]classifier[
++      (void) sizeof (&]classifier[);
++#endif
++      return ]classifier[(x);
++    ]])], [jd_cv_math_[]classifier=yes], [jd_cv_math_[]classifier=no])
++  ])
++  AS_IF([test "x$jd_cv_math_[]classifier" = xyes],
++    [AC_DEFINE_UNQUOTED(AS_TR_CPP([HAVE_]classifier), [1],
++      [Define if <math.h> provides ]classifier[.])])
++])
++
+ dnl# Systems that have nl_langinfo may not have CODESET.  Test for both here
+ AC_CACHE_CHECK([for nl_langinfo and CODESET], jd_cv_nl_langinfo_codeset,
+  [AC_TRY_LINK([#include <langinfo.h>], [char* cs = nl_langinfo(CODESET);],

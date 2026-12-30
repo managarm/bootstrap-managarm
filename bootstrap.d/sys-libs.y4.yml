@@ -839,11 +839,15 @@ packages:
       tag: 'v2.2.3'
       version: '2.2.3'
       tools_required:
+        - host-autoconf-v2.69
         - host-automake-v1.16
+        - host-pkg-config
+        - host-libtool
       regenerate:
         - args: ['cp',
             '@BUILD_ROOT@/tools/host-automake-v1.16/share/automake-1.16/config.sub',
             '@THIS_SOURCE_DIR@/autoconf/']
+        - args: ['make', '-C', '@THIS_SOURCE_DIR@/autoconf', '-B', '../configure']
     tools_required:
       - system-gcc
     pkgs_required:
