@@ -2878,7 +2878,7 @@ packages:
       - args: ['sed', '-i', 's#$(LIBRARY) ##', '@THIS_SOURCE_DIR@/config/rules.mk']
       - args:
         - '@THIS_SOURCE_DIR@/configure'
-        - '--host=x86_64-linux'
+        - '--host=@OPTION:arch@-linux'
         - '--build=x86_64-linux'
         - '--prefix=/usr'
         - '--with-mozilla'
@@ -2894,7 +2894,7 @@ packages:
       - args: ['sed', '-s', 's#/nsinstall$#/native-nsinstall#', '-i', '@THIS_BUILD_DIR@/config/autoconf.mk']
       - args: ['rm', '-v', '@THIS_BUILD_DIR@/config/nsinstall.o']
       # Then build the real deal
-      - args: ['make', 'CC=x86_64-managarm-gcc', 'CXX=x86_64-managarm-g++', '-j@PARALLELISM@']
+      - args: ['make', 'CC=@OPTION:arch-triple@-gcc', 'CXX=@OPTION:arch-triple@-g++', '-j@PARALLELISM@']
       - args: ['make', 'install']
         environ:
           DESTDIR: '@THIS_COLLECT_DIR@'
@@ -2941,7 +2941,7 @@ packages:
           NSDISTMODE: 'copy'
       # Then, build some configuration items courtesy of BLFS (see the patches).
       - args: |
-            make V=1 -C @THIS_BUILD_DIR@/config NSINSTALL=@THIS_BUILD_DIR@/$(find -type f -name nsinstall) -j1
+            make V=1 OS_TEST=@OPTION:arch@ -C @THIS_BUILD_DIR@/config NSINSTALL=@THIS_BUILD_DIR@/$(find -type f -name nsinstall) -j1
         environ:
           # Optimized builds.
           BUILD_OPT: '1'
@@ -2973,11 +2973,11 @@ packages:
           # Put the libs and binaries here.
           SOURCE_PREFIX: '@THIS_BUILD_DIR@/dist'
           # Specify the compiler.
-          CC: 'x86_64-managarm-gcc'
-          CXX: 'x86_64-managarm-g++'
+          CC: '@OPTION:arch-triple@-gcc'
+          CXX: '@OPTION:arch-triple@-g++'
       # Then build the main libraries and binaries.
       - args: |
-            make V=1 -C @THIS_BUILD_DIR@/. NSINSTALL=@THIS_BUILD_DIR@/$(find -type f -name nsinstall) -j1
+            make V=1 OS_TEST=@OPTION:arch@ -C @THIS_BUILD_DIR@/. NSINSTALL=@THIS_BUILD_DIR@/$(find -type f -name nsinstall) -j1
         environ:
           BUILD_OPT: '1'
           NSPR_INCLUDE_DIR: '@SYSROOT_DIR@/usr/include/nspr'
@@ -2995,8 +2995,8 @@ packages:
           NSDISTMODE: 'copy'
           NSS_DISABLE_GTESTS: '1'
           SOURCE_PREFIX: '@THIS_BUILD_DIR@/dist'
-          CC: 'x86_64-managarm-gcc'
-          CXX: 'x86_64-managarm-g++'
+          CC: '@OPTION:arch-triple@-gcc'
+          CXX: '@OPTION:arch-triple@-g++'
       # Create some directories to install into.
       - args: ['mkdir', '-p', '@THIS_COLLECT_DIR@/usr/lib/pkgconfig']
       - args: ['mkdir', '-p', '@THIS_COLLECT_DIR@/usr/bin']
