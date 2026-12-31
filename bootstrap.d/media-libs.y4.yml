@@ -193,7 +193,9 @@ packages:
       - mlibc
       - libiconv
       - libogg
-      - nasm
+      - !managarm::arch_dep
+        arch: [x86_64]
+        item: nasm
     revision: 6
     configure:
       - args:
@@ -1915,7 +1917,9 @@ packages:
       - system-gcc
     pkgs_required:
       - mlibc
-      - nasm
+      - !managarm::arch_dep
+        arch: [x86_64]
+        item: nasm
     revision: 4
     configure:
       # Fix ownership and permission of installed files.
