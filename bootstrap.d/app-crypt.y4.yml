@@ -282,7 +282,9 @@ packages:
         item: host-gobject-introspection
       - host-python
       - host-glib
-      - host-vala
+      - !managarm::arch_dep
+        arch: [x86_64]
+        item: host-vala
     pkgs_required:
       - mlibc
       - glib
@@ -307,7 +309,10 @@ packages:
           arch: [x86_64]
           then: '-Dintrospection=true'
           else: '-Dintrospection=false'
-        - '-Dvapi=true'
+        - !managarm::arch_ite
+          arch: [x86_64]
+          then: '-Dvapi=true'
+          else: '-Dvapi=false'
         - '-Dmanpage=false'
         - '@THIS_SOURCE_DIR@'
         environ:

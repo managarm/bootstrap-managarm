@@ -348,7 +348,10 @@ packages:
         - '--native-file'
         - '@SOURCE_ROOT@/scripts/meson.native-file'
         - '--cross-file'
-        - '@SOURCE_ROOT@/scripts/meson-@OPTION:arch-triple@-goi.cross-file'
+        - !managarm::arch_ite
+          arch: [x86_64]
+          then: '@SOURCE_ROOT@/scripts/meson-@OPTION:arch-triple@-goi.cross-file'
+          else: '@SOURCE_ROOT@/scripts/meson-@OPTION:arch-triple@.cross-file'
         - '--prefix=/usr'
         - '--libdir=lib'
         - '--buildtype=debugoptimized'
