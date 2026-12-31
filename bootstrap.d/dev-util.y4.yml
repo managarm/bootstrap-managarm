@@ -133,6 +133,7 @@ tools:
       - args: ['make', 'install']
 
   - name: host-ninja
+    labels: [aarch64]
     architecture: noarch
     from_source: ninja
     tools_required:
@@ -422,6 +423,7 @@ packages:
         include: ['/usr/lib/debug/**']
 
   - name: itstool
+    labels: [aarch64]
     architecture: '@OPTION:arch@'
     metadata:
       summary: Translation tool for XML documents that uses gettext files and ITS rules
@@ -572,6 +574,7 @@ packages:
         include: ['/usr/lib/debug/**']
 
   - name: vulkan-headers
+    labels: [aarch64]
     architecture: '@OPTION:arch@'
     metadata:
       summary: Vulkan Header files and API registry

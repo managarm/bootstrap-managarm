@@ -1,5 +1,6 @@
 packages:
   - name: dolphin
+    labels: [aarch64]
     architecture: '@OPTION:arch@'
     metadata:
       summary: Plasma filemanager focusing on usability
@@ -72,6 +73,7 @@ packages:
         include: ['/usr/lib/debug/**']
 
   - name: kcalc
+    labels: [aarch64]
     architecture: '@OPTION:arch@'
     metadata:
       summary: KDE calculator
@@ -138,6 +140,7 @@ packages:
         include: ['/usr/lib/debug/**']
 
   - name: konsole
+    labels: [aarch64]
     architecture: '@OPTION:arch@'
     metadata:
       summary: KDE's terminal emulator

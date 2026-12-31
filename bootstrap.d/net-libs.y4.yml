@@ -11,6 +11,7 @@ sources:
 
 packages:
   - name: glib-networking
+    labels: [aarch64]
     architecture: '@OPTION:arch@'
     metadata:
       summary: Network-related giomodules for glib
@@ -64,6 +65,7 @@ packages:
           - args: ['gio-querymodules', '/usr/lib/gio/modules']
 
   - name: gnutls
+    labels: [aarch64]
     architecture: '@OPTION:arch@'
     metadata:
       summary: A secure communications library implementing the SSL, TLS and DTLS protocols
@@ -248,6 +250,7 @@ packages:
         include: ['/usr/lib/debug/**']
 
   - name: libpsl
+    labels: [aarch64]
     architecture: '@OPTION:arch@'
     metadata:
       summary: C library for the Public Suffix List
@@ -396,6 +399,7 @@ packages:
         include: ['/usr/lib/debug/**']
 
   - name: libsoup
+    labels: [aarch64]
     architecture: '@OPTION:arch@'
     metadata:
       summary: https://wiki.gnome.org/Projects/libsoup

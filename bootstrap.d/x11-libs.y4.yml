@@ -92,6 +92,7 @@ packages:
         quiet: true
 
   - name: gdk-pixbuf
+    labels: [aarch64]
     architecture: '@OPTION:arch@'
     metadata:
       summary: Toolkit for image loading and pixel buffer manipulation
@@ -283,6 +284,7 @@ packages:
           - args: ['glib-compile-schemas', '/usr/share/glib-2.0/schemas']
 
   - name: gtk+-3
+    labels: [aarch64]
     architecture: '@OPTION:arch@'
     metadata:
       summary: Gimp ToolKit +
@@ -1710,6 +1712,7 @@ packages:
           DESTDIR: '@THIS_COLLECT_DIR@'
 
   - name: libxscrnsaver
+    labels: [aarch64]
     architecture: '@OPTION:arch@'
     metadata:
       summary: X.Org XScrnSaver library

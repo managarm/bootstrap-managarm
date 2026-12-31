@@ -109,6 +109,7 @@ packages:
         include: ['/usr/lib/debug/**']
 
   - name: gsettings-desktop-schemas
+    labels: [aarch64]
     architecture: '@OPTION:arch@'
     metadata:
       summary: Collection of GSettings schemas for GNOME desktop

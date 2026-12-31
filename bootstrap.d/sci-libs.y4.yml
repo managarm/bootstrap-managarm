@@ -1,5 +1,6 @@
 packages:
   - name: libqalculate
+    labels: [aarch64]
     architecture: '@OPTION:arch@'
     metadata:
       summary: A modern multi-purpose calculator library
