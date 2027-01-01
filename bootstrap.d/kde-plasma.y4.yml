@@ -400,6 +400,73 @@ packages:
       - name: knighttime-dbg
         include: ['/usr/lib/debug/**']
 
+  - name: kpipewire
+    architecture: '@OPTION:arch@'
+    metadata:
+      summary: Components relating to PipeWire use in Plasma
+      description: This package provides a set of convenient classes to use PipeWire in Qt projects.
+      spdx: 'LGPL-2.1-only OR LGPL-3.0-only'
+      website: 'https://kde.org/plasma-desktop'
+      maintainer: "Alexander van der Grinten <avdgrinten@managarm.org>"
+      categories: ['kde-plasma']
+    source:
+      subdir: 'ports'
+      git: 'https://invent.kde.org/plasma/kpipewire.git'
+      tag: 'v6.6.4'
+      version: '6.6.4'
+    tools_required:
+      - system-gcc
+      - host-cmake
+      - host-ecm
+      - host-pkg-config
+      - host-qt6
+      - virtual: pkgconfig-for-target
+        triple: "@OPTION:arch-triple@"
+    pkgs_required:
+      - mlibc
+      - ffmpeg
+      - kcoreaddons
+      - ki18n
+      - libdrm
+      - libepoxy
+      - libglvnd
+      - libva
+      - mesa
+      - pipewire
+      - qtbase6
+      - qtdeclarative6
+    revision: 1
+    configure:
+      - args:
+        - 'cmake'
+        - '-GNinja'
+        - '-DCMAKE_INSTALL_PREFIX=/usr'
+        - '-DCMAKE_TOOLCHAIN_FILE=@SOURCE_ROOT@/scripts/CMakeToolchain-@OPTION:arch-triple@.txt'
+        - '-DECM_DIR=@BUILD_ROOT@/tools/host-ecm'
+        - '-DCMAKE_BUILD_TYPE=RelWithDebInfo'
+        ### from ecm.class
+        - '-DQT_MAJOR_VERSION=6'
+        - '-DBUILD_TESTING=OFF'
+        - '-DBUILD_QCH=FALSE'
+        - '-DKDE_INSTALL_USE_QT_SYS_PATHS=ON'
+        - '-DKDE_INSTALL_QMLDIR=/usr/lib/qt6/qml'
+        - '-DKDE_INSTALL_PLUGINDIR=/usr/lib/qt6/plugins'
+        - '-DKDE_INSTALL_QTPLUGINDIR=/usr/lib/qt6/plugins'
+        ### end ecm.class
+        - '-DKF_IGNORE_PLATFORM_CHECK=TRUE' # We're porting, and this is the recommended way to do it.
+        - '@THIS_SOURCE_DIR@'
+        environ:
+          PKG_CONFIG: '@OPTION:arch-triple@-pkg-config'
+    build:
+      - args: ['ninja']
+      - args: ['ninja', 'install']
+        environ:
+          DESTDIR: '@THIS_COLLECT_DIR@'
+      - args: ['@SOURCE_ROOT@/scripts/split-debug.py', '--binutils', '@THIS_COLLECT_DIR@']
+    subpackages:
+      - name: kpipewire-dbg
+        include: ['/usr/lib/debug/**']
+
   - name: kscreenlocker
     labels: [aarch64, riscv64]
     architecture: '@OPTION:arch@'
@@ -604,6 +671,7 @@ packages:
       - libinput
       - libplasma
       - libxcvt
+      - pipewire
       - plasma-activities
       - qt5compat
       - qtbase6
@@ -614,7 +682,7 @@ packages:
       - qttools6
       - qtwayland6
       - xwayland
-    revision: 4
+    revision: 5
     configure:
       - args:
         - 'cmake'
@@ -1479,6 +1547,90 @@ packages:
       - args: ['@SOURCE_ROOT@/scripts/split-debug.py', '--binutils', '@THIS_COLLECT_DIR@']
     subpackages:
       - name: qqc2-breeze-style-dbg
+        include: ['/usr/lib/debug/**']
+
+  - name: spectacle
+    architecture: '@OPTION:arch@'
+    metadata:
+      summary: KDE screenshot capture utility
+      description: This package provides Spectacle, the screenshot capture utility of KDE Plasma.
+      spdx: 'LGPL-2.0-or-later'
+      website: 'https://apps.kde.org/spectacle/'
+      maintainer: "Alexander van der Grinten <avdgrinten@managarm.org>"
+      categories: ['kde-plasma']
+    source:
+      subdir: 'ports'
+      git: 'https://invent.kde.org/plasma/spectacle.git'
+      tag: 'v6.6.4'
+      version: '6.6.4'
+    tools_required:
+      - system-gcc
+      - host-cmake
+      - host-ecm
+      - host-kconfig
+      - host-qt6
+      - wayland-scanner
+    pkgs_required:
+      - mlibc
+      - kconfig
+      - kcoreaddons
+      - kcrash
+      - kdbusaddons
+      - kglobalaccel
+      - kguiaddons
+      - ki18n
+      - kio
+      - kirigami
+      - knotifications
+      - kpipewire
+      - kquickimageeditor
+      - kstatusnotifieritem
+      - kwidgetsaddons
+      - kwindowsystem
+      - kxmlgui
+      - layer-shell-qt
+      - libxcb
+      - opencv
+      - plasma-wayland-protocols
+      - prison
+      - purpose
+      - qtbase6
+      - qtdeclarative6
+      - qtmultimedia6
+      - qtwayland6
+      - wayland
+      - xcb-util
+      - xcb-util-cursor
+      - xcb-util-image
+    revision: 1
+    configure:
+      - args:
+        - 'cmake'
+        - '-GNinja'
+        - '-DCMAKE_INSTALL_PREFIX=/usr'
+        - '-DCMAKE_TOOLCHAIN_FILE=@SOURCE_ROOT@/scripts/CMakeToolchain-@OPTION:arch-triple@.txt'
+        - '-DECM_DIR=@BUILD_ROOT@/tools/host-ecm'
+        - '-DCMAKE_BUILD_TYPE=RelWithDebInfo'
+        ### from ecm.class
+        - '-DQT_MAJOR_VERSION=6'
+        - '-DBUILD_TESTING=OFF'
+        - '-DBUILD_QCH=FALSE'
+        - '-DKDE_INSTALL_USE_QT_SYS_PATHS=ON'
+        - '-DKDE_INSTALL_QMLDIR=/usr/lib/qt6/qml'
+        - '-DKDE_INSTALL_PLUGINDIR=/usr/lib/qt6/plugins'
+        - '-DKDE_INSTALL_QTPLUGINDIR=/usr/lib/qt6/plugins'
+        ### end ecm.class
+        - '-DKF_IGNORE_PLATFORM_CHECK=TRUE' # We're porting, and this is the recommended way to do it.
+        - '-DKF6_HOST_TOOLING=@BUILD_ROOT@/tools/host-kconfig/lib/x86_64-linux-gnu/cmake/'
+        - '@THIS_SOURCE_DIR@'
+    build:
+      - args: ['ninja']
+      - args: ['ninja', 'install']
+        environ:
+          DESTDIR: '@THIS_COLLECT_DIR@'
+      - args: ['@SOURCE_ROOT@/scripts/split-debug.py', '--binutils', '@THIS_COLLECT_DIR@']
+    subpackages:
+      - name: spectacle-dbg
         include: ['/usr/lib/debug/**']
 
   - name: systemsettings
