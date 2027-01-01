@@ -109,6 +109,7 @@ packages:
         include: ['/usr/lib/debug/**']
 
   - name: gsettings-desktop-schemas
+    labels: [aarch64]
     architecture: '@OPTION:arch@'
     metadata:
       summary: Collection of GSettings schemas for GNOME desktop
@@ -137,7 +138,9 @@ packages:
     pkgs_required:
       - mlibc
       - glib
-      - gobject-introspection
+      - !managarm::arch_dep
+        arch: [x86_64]
+        item: gobject-introspection
     revision: 7
     configure:
       - args: |
@@ -146,7 +149,10 @@ packages:
         - 'meson'
         - 'setup'
         - '--cross-file'
-        - '@SOURCE_ROOT@/scripts/meson-@OPTION:arch-triple@-goi.cross-file'
+        - !managarm::arch_ite
+          arch: [x86_64]
+          then: '@SOURCE_ROOT@/scripts/meson-@OPTION:arch-triple@-goi.cross-file'
+          else: '@SOURCE_ROOT@/scripts/meson-@OPTION:arch-triple@.cross-file'
         - '--prefix=/usr'
         - !managarm::arch_ite
           arch: [x86_64]

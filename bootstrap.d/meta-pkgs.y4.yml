@@ -130,6 +130,7 @@ packages:
 
   # Meta package for KDE Plasma
   - name: kde-desktop
+    labels: [aarch64]
     architecture: noarch
     source:
       subdir: meta-sources

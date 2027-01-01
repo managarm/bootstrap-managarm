@@ -48,6 +48,7 @@ tools:
 
 packages:
   - name: qt5compat
+    labels: [aarch64]
     architecture: '@OPTION:arch@'
     metadata:
       summary: Qt module containing the unsupported Qt 5 APIs
@@ -234,6 +235,7 @@ packages:
         include: ['/usr/lib/debug/**']
 
   - name: qtcharts6
+    labels: [aarch64]
     architecture: '@OPTION:arch@'
     metadata:
       summary: Chart component library for the Qt6 framework
@@ -418,6 +420,7 @@ packages:
         include: ['/usr/lib/debug/**']
 
   - name: qtlocation6
+    labels: [aarch64]
     architecture: '@OPTION:arch@'
     metadata:
       summary: Location (places, maps, navigation) library for the Qt6 framework
@@ -461,6 +464,7 @@ packages:
         include: ['/usr/lib/debug/**']
 
   - name: qtmultimedia6
+    labels: [aarch64]
     architecture: '@OPTION:arch@'
     metadata:
       summary: The Qt6 multimedia library
@@ -551,6 +555,7 @@ packages:
         include: ['/usr/lib/debug/**']
 
   - name: qtpositioning6
+    labels: [aarch64]
     architecture: '@OPTION:arch@'
     metadata:
       summary: Physical position determination library for the Qt6 framework
@@ -593,6 +598,7 @@ packages:
         include: ['/usr/lib/debug/**']
 
   - name: qtsensors6
+    labels: [aarch64]
     architecture: '@OPTION:arch@'
     metadata:
       summary: Hardware sensor access library for the Qt6 framework
@@ -680,6 +686,7 @@ packages:
         include: ['/usr/lib/debug/**']
 
   - name: qtspeech6
+    labels: [aarch64]
     architecture: '@OPTION:arch@'
     metadata:
       summary: Text-to-speech library for the Qt6 framework
@@ -766,6 +773,7 @@ packages:
         include: ['/usr/lib/debug/**']
   
   - name: qttools6
+    labels: [aarch64]
     architecture: '@OPTION:arch@'
     metadata:
       summary: Qt Tools Collection
@@ -812,6 +820,7 @@ packages:
         include: ['/usr/lib/debug/**']
 
   - name: qtwayland6
+    labels: [aarch64]
     architecture: '@OPTION:arch@'
     metadata:
       summary: The Qt6 Wayland library

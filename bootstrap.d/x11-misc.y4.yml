@@ -99,6 +99,7 @@ packages:
 
   # TODO: why is this so old?
   - name: shared-mime-info
+    labels: [aarch64]
     architecture: '@OPTION:arch@'
     source:
       subdir: ports
