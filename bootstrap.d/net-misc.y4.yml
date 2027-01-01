@@ -4,7 +4,7 @@ import:
 ---
 packages:
   - name: curl
-    labels: [aarch64]
+    labels: [aarch64, riscv64]
     architecture: '@OPTION:arch@'
     source:
       subdir: 'ports'

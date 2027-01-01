@@ -40,7 +40,7 @@ packages:
         include: ['/usr/lib/debug/**']
 
   - name: hunspell
-    labels: [aarch64]
+    labels: [aarch64, riscv64]
     architecture: '@OPTION:arch@'
     metadata:
       summary: Spell checker, morphological analyzer library and command-line tool
@@ -89,7 +89,7 @@ packages:
         include: ['/usr/lib/debug/**']
 
   - name: iso-codes
-    labels: [aarch64]
+    labels: [aarch64, riscv64]
     architecture: '@OPTION:arch@'
     metadata:
       summary: ISO language, territory, currency, script codes and their translations

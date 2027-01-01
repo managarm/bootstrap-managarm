@@ -353,7 +353,7 @@ packages:
       - args: ['cp', '-v', '@THIS_SOURCE_DIR@/argp.h', '@THIS_COLLECT_DIR@/usr/include']
 
   - name: fts-standalone
-    labels: [aarch64]
+    labels: [aarch64, riscv64]
     architecture: '@OPTION:arch@'
     metadata:
       summary: Standalone fts library for use with musl and mlibc

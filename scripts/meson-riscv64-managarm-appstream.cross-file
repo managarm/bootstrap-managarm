@@ -1,0 +1,16 @@
+
+[binaries]
+c = 'riscv64-managarm-gcc'
+cpp = 'riscv64-managarm-g++'
+ar = 'riscv64-managarm-ar'
+strip = 'riscv64-managarm-strip'
+pkg-config = 'riscv64-managarm-pkg-config'
+exe_wrapper = 'true'
+# sed adds binaries here.
+
+[host_machine]
+system = 'managarm'
+cpu_family = 'riscv64'
+cpu = 'riscv64'
+endian = 'little'
+

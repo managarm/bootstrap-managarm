@@ -33,7 +33,7 @@ sources:
 
 packages:
   - name: alsa-lib
-    labels: [aarch64]
+    labels: [aarch64, riscv64]
     architecture: '@OPTION:arch@'
     metadata:
       summary: Advanced Linux Sound Architecture Library
@@ -174,7 +174,7 @@ packages:
         include: ['/usr/lib/debug/**']
 
   - name: flac
-    labels: [aarch64]
+    labels: [aarch64, riscv64]
     architecture: '@OPTION:arch@'
     metadata:
       summary: Free lossless audio encoder and decoder
@@ -637,7 +637,7 @@ packages:
         include: ['/usr/lib/debug/**']
 
   - name: gst-plugins-bad
-    labels: [aarch64]
+    labels: [aarch64, riscv64]
     architecture: '@OPTION:arch@'
     metadata:
       summary: Less plugins for GStreamer
@@ -707,7 +707,7 @@ packages:
         include: ['/usr/lib/debug/**']
 
   - name: gst-plugins-base
-    labels: [aarch64]
+    labels: [aarch64, riscv64]
     architecture: '@OPTION:arch@'
     metadata:
       summary: Basepack of plugins for GStreamer
@@ -808,7 +808,7 @@ packages:
         include: ['/usr/lib/debug/**']
 
   - name: gst-plugins-good
-    labels: [aarch64]
+    labels: [aarch64, riscv64]
     architecture: '@OPTION:arch@'
     metadata:
       summary: Basepack of plugins for GStreamer
@@ -922,7 +922,7 @@ packages:
         include: ['/usr/lib/debug/**']
 
   - name: gstreamer
-    labels: [aarch64]
+    labels: [aarch64, riscv64]
     architecture: '@OPTION:arch@'
     metadata:
       summary: Open source multimedia framework
@@ -1101,7 +1101,7 @@ packages:
         include: ['/usr/lib/debug/**']
 
   - name: lcms
-    labels: [aarch64]
+    labels: [aarch64, riscv64]
     architecture: '@OPTION:arch@'
     metadata:
       summary: A lightweight, speed optimized color management engine
@@ -1201,7 +1201,7 @@ packages:
         include: ['/usr/lib/debug/**']
 
   - name: libcanberra
-    labels: [aarch64]
+    labels: [aarch64, riscv64]
     architecture: '@OPTION:arch@'
     metadata:
       summary: Portable sound event library
@@ -1304,7 +1304,7 @@ packages:
         include: ['/usr/lib/debug/**']
 
   - name: libdmtx
-    labels: [aarch64]
+    labels: [aarch64, riscv64]
     architecture: '@OPTION:arch@'
     metadata:
       summary: The DMTX library for Data Matrix barcodes
@@ -1564,7 +1564,7 @@ packages:
         include: ['/usr/lib/debug/**']
 
   - name: libmodplug
-    labels: [aarch64]
+    labels: [aarch64, riscv64]
     architecture: '@OPTION:arch@'
     metadata:
       summary: Library for playing MOD-like music files
@@ -1608,7 +1608,7 @@ packages:
         include: ['/usr/lib/debug/**']
 
   - name: libogg
-    labels: [aarch64]
+    labels: [aarch64, riscv64]
     architecture: '@OPTION:arch@'
     metadata:
       summary: The Ogg media file format library
@@ -1763,7 +1763,7 @@ packages:
         include: ['/usr/lib/debug/**']
 
   - name: libsndfile
-    labels: [aarch64]
+    labels: [aarch64, riscv64]
     architecture: '@OPTION:arch@'
     metadata:
       summary: C library for reading and writing files containing sampled sound
@@ -1815,7 +1815,7 @@ packages:
         include: ['/usr/lib/debug/**']
 
   - name: libtheora
-    labels: [aarch64]
+    labels: [aarch64, riscv64]
     architecture: '@OPTION:arch@'
     metadata:
       summary: The Theora Video Compression Codec
@@ -1868,7 +1868,7 @@ packages:
         include: ['/usr/lib/debug/**']
 
   - name: libvorbis
-    labels: [aarch64]
+    labels: [aarch64, riscv64]
     architecture: '@OPTION:arch@'
     metadata:
       summary: The Ogg Vorbis sound file format library
@@ -1914,7 +1914,7 @@ packages:
         include: ['/usr/lib/debug/**']
 
   - name: libvpx
-    labels: [aarch64]
+    labels: [aarch64, riscv64]
     architecture: '@OPTION:arch@'
     metadata:
       summary: WebM VP8 and VP9 Codec SDK
@@ -2370,7 +2370,7 @@ packages:
         include: ['/usr/lib/debug/**']
 
   - name: opus
-    labels: [aarch64]
+    labels: [aarch64, riscv64]
     architecture: '@OPTION:arch@'
     metadata:
       summary: Open codec for interactive speech and music transmission over the Internet
@@ -2652,7 +2652,7 @@ packages:
         include: ['/usr/lib/debug/**']
 
   - name: zxing-cpp
-    labels: [aarch64]
+    labels: [aarch64, riscv64]
     architecture: '@OPTION:arch@'
     metadata:
       summary: ZXing ("Zebra Crossing") barcode image processing library

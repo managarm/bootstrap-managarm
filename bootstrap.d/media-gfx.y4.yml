@@ -135,7 +135,7 @@ packages:
         include: ['/usr/lib/debug/**']
 
   - name: qrencode
-    labels: [aarch64]
+    labels: [aarch64, riscv64]
     architecture: '@OPTION:arch@'
     metadata:
       summary: C library for encoding data in a QR Code symbol
