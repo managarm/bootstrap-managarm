@@ -3,6 +3,7 @@
 enable dhcpcd.service
 enable sshd.service
 enable sddm.service
+enable upower.service
 enable ModemManager.service
 enable midgard-agent.service
 

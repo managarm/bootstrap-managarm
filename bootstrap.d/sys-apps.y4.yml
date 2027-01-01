@@ -217,7 +217,7 @@ packages:
       - glib
       - libexpat
       - systemd
-    revision: 1
+    revision: 2
     configure:
       - args:
         - 'meson'
@@ -238,9 +238,15 @@ packages:
       - args: ['ninja', 'install']
         environ:
           DESTDIR: '@THIS_COLLECT_DIR@'
+    file_attrs:
+      - include: ['/usr/libexec/dbus-daemon-launch-helper']
+        mode: '4750'
     scripts:
       post_install:
         - args: ['systemd-sysusers']
+        # The messagebus group ID is allocated by systemd-sysusers.
+        - args: ['chown', 'root:messagebus', '/usr/libexec/dbus-daemon-launch-helper']
+        - args: ['chmod', '4750', '/usr/libexec/dbus-daemon-launch-helper']
 
   - name: diffutils
     labels: [aarch64, riscv64]
