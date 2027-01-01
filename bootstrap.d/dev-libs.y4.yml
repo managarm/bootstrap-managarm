@@ -107,7 +107,7 @@ sources:
 
 tools:
   - name: host-appstream
-    labels: [aarch64]
+    labels: [aarch64, riscv64]
     architecture: noarch
     from_source: appstream
     exports_aclocal: true
@@ -234,7 +234,7 @@ tools:
       - args: ['make', 'install']
 
   - name: host-plasma-wayland-protocols
-    labels: [aarch64]
+    labels: [aarch64, riscv64]
     architecture: noarch
     from_source: plasma-wayland-protocols
     tools_required:
@@ -257,7 +257,7 @@ tools:
       - args: ['ninja', 'install']
 
   - name: host-wayland-protocols
-    labels: [aarch64]
+    labels: [aarch64, riscv64]
     architecture: 'noarch'
     from_source: wayland-protocols
     tools_required:
@@ -283,7 +283,7 @@ tools:
 
 packages:
   - name: appstream
-    labels: [aarch64]
+    labels: [aarch64, riscv64]
     architecture: '@OPTION:arch@'
     metadata:
       summary: Cross-distro effort for providing metadata for software in the Linux ecosystem
@@ -1046,7 +1046,7 @@ packages:
           DESTDIR: '@THIS_COLLECT_DIR@'
 
   - name: kirigami-addons
-    labels: [aarch64]
+    labels: [aarch64, riscv64]
     architecture: '@OPTION:arch@'
     metadata:
       summary: Visual end user components for Kirigami-based applications
@@ -1371,7 +1371,7 @@ packages:
         include: ['/usr/lib/debug/**']
 
   - name: libgcrypt
-    labels: [aarch64]
+    labels: [aarch64, riscv64]
     architecture: '@OPTION:arch@'
     metadata:
       summary: General purpose crypto library based on the code used in GnuPG
@@ -1521,7 +1521,7 @@ packages:
         include: ['/usr/lib/debug/**']
 
   - name: libgpg-error
-    labels: [aarch64]
+    labels: [aarch64, riscv64]
     architecture: '@OPTION:arch@'
     metadata:
       summary: Contains error handling functions used by GnuPG software
@@ -1842,7 +1842,7 @@ packages:
         include: ['/usr/lib/debug/**']
 
   - name: libtool
-    labels: [aarch64]
+    labels: [aarch64, riscv64]
     architecture: '@OPTION:arch@'
     metadata:
       summary: A shared library tool for developers
@@ -2526,7 +2526,7 @@ packages:
         include: ['/usr/lib/debug/**']
 
   - name: libxmlb
-    labels: [aarch64]
+    labels: [aarch64, riscv64]
     architecture: '@OPTION:arch@'
     metadata:
       summary: Library to help create and query binary XML blobs
@@ -2605,7 +2605,7 @@ packages:
         include: ['/usr/lib/debug/**']
 
   - name: libxslt
-    labels: [aarch64]
+    labels: [aarch64, riscv64]
     architecture: '@OPTION:arch@'
     metadata:
       summary: XSLT libraries and tools
@@ -2662,7 +2662,7 @@ packages:
         include: ['/usr/lib/debug/**']
 
   - name: libyaml
-    labels: [aarch64]
+    labels: [aarch64, riscv64]
     architecture: '@OPTION:arch@'
     metadata:
       summary: YAML 1.1 parser and emitter written in C
@@ -2855,7 +2855,7 @@ packages:
         include: ['/usr/lib/debug/**']
 
   - name: nspr
-    labels: [aarch64]
+    labels: [aarch64, riscv64]
     architecture: '@OPTION:arch@'
     metadata:
       summary: Netscape Portable Runtime (NSPR)
@@ -2917,7 +2917,7 @@ packages:
         include: ['/usr/lib/debug/**']
 
   - name: nss
-    labels: [aarch64]
+    labels: [aarch64, riscv64]
     architecture: '@OPTION:arch@'
     metadata:
       summary: Mozilla's Network Security Services library that implements PKI support
@@ -3194,7 +3194,7 @@ packages:
         include: ['/usr/lib/debug/**']
 
   - name: plasma-wayland-protocols
-    labels: [aarch64]
+    labels: [aarch64, riscv64]
     architecture: '@OPTION:arch@'
     metadata:
       summary: Plasma Specific Protocols for Wayland
@@ -3310,7 +3310,7 @@ packages:
         include: ['/usr/lib/debug/**']
 
   - name: qcoro
-    labels: [aarch64]
+    labels: [aarch64, riscv64]
     architecture: '@OPTION:arch@'
     metadata:
       summary: C++ Coroutine Library for Qt

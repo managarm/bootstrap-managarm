@@ -38,7 +38,7 @@ packages:
         include: ['/usr/lib/debug/**']
 
   - name: libidn2
-    labels: [aarch64]
+    labels: [aarch64, riscv64]
     architecture: '@OPTION:arch@'
     metadata:
       summary: An implementation of the IDNA2008 specifications (RFCs 5890, 5891, 5892, 5893)

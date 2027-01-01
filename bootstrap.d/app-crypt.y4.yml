@@ -11,7 +11,7 @@ sources:
 
 tools:
   - name: host-qca
-    labels: [aarch64]
+    labels: [aarch64, riscv64]
     architecture: noarch
     from_source: qca
     tools_required:
@@ -257,7 +257,7 @@ packages:
         include: ['/usr/lib/debug/**']
 
   - name: libsecret
-    labels: [aarch64]
+    labels: [aarch64, riscv64]
     architecture: '@OPTION:arch@'
     metadata:
       summary: GObject library for accessing the freedesktop.org Secret Service API
@@ -421,7 +421,7 @@ packages:
         include: ['/usr/lib/debug/**']
 
   - name: qca
-    labels: [aarch64]
+    labels: [aarch64, riscv64]
     architecture: '@OPTION:arch@'
     metadata:
       summary: Qt Cryptographic Architecture (QCA)

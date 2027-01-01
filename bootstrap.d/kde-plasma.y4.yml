@@ -1,6 +1,6 @@
 packages:
   - name: breeze
-    labels: [aarch64]
+    labels: [aarch64, riscv64]
     architecture: '@OPTION:arch@'
     metadata:
       summary: Breeze visual style for the Plasma desktop
@@ -75,7 +75,7 @@ packages:
         include: ['/usr/lib/debug/**']
 
   - name: discover
-    labels: [aarch64]
+    labels: [aarch64, riscv64]
     architecture: '@OPTION:arch@'
     metadata:
       summary: KDE Plasma resources management GUI
@@ -161,7 +161,7 @@ packages:
         include: ['/usr/lib/debug/**']
 
   - name: kactivitymanagerd
-    labels: [aarch64]
+    labels: [aarch64, riscv64]
     architecture: '@OPTION:arch@'
     metadata:
       summary: System service to manage user's activities, track the usage patterns etc.
@@ -219,7 +219,7 @@ packages:
         include: ['/usr/lib/debug/**']
 
   - name: kdecoration
-    labels: [aarch64]
+    labels: [aarch64, riscv64]
     architecture: '@OPTION:arch@'
     metadata:
       summary: Plugin based library to create window decorations
@@ -274,7 +274,7 @@ packages:
         include: ['/usr/lib/debug/**']
 
   - name: kglobalacceld
-    labels: [aarch64]
+    labels: [aarch64, riscv64]
     architecture: '@OPTION:arch@'
     metadata:
       summary: Daemon providing Global Keyboard Shortcut (Accelerator) functionality
@@ -339,7 +339,7 @@ packages:
         include: ['/usr/lib/debug/**']
 
   - name: knighttime
-    labels: [aarch64]
+    labels: [aarch64, riscv64]
     architecture: '@OPTION:arch@'
     metadata:
       summary: Helpers for scheduling the dark-light cycle
@@ -401,7 +401,7 @@ packages:
         include: ['/usr/lib/debug/**']
 
   - name: kscreenlocker
-    labels: [aarch64]
+    labels: [aarch64, riscv64]
     architecture: '@OPTION:arch@'
     metadata:
       summary: Library and components for secure lock screen architecture
@@ -488,7 +488,7 @@ packages:
         include: ['/usr/lib/debug/**']
 
   - name: kwayland
-    labels: [aarch64]
+    labels: [aarch64, riscv64]
     architecture: '@OPTION:arch@'
     metadata:
       summary: Qt-style API to interact with the wayland-client API
@@ -547,7 +547,7 @@ packages:
         include: ['/usr/lib/debug/**']
 
   - name: kwin
-    labels: [aarch64]
+    labels: [aarch64, riscv64]
     architecture: '@OPTION:arch@'
     metadata:
       summary: Flexible, composited Window Manager for windowing systems on Linux
@@ -647,7 +647,7 @@ packages:
         include: ['/usr/lib/debug/**']
 
   - name: layer-shell-qt
-    labels: [aarch64]
+    labels: [aarch64, riscv64]
     architecture: '@OPTION:arch@'
     metadata:
       summary: Qt component to allow applications make use of Wayland wl-layer-shell protocol
@@ -706,7 +706,7 @@ packages:
         include: ['/usr/lib/debug/**']
 
   - name: libkscreen
-    labels: [aarch64]
+    labels: [aarch64, riscv64]
     architecture: '@OPTION:arch@'
     metadata:
       summary: Plasma screen management library
@@ -766,7 +766,7 @@ packages:
 
   # TODO: We use a stub process implementation here, move to Linux?
   - name: libksysguard
-    labels: [aarch64]
+    labels: [aarch64, riscv64]
     architecture: '@OPTION:arch@'
     metadata:
       summary: Task management and system monitoring library
@@ -830,7 +830,7 @@ packages:
         include: ['/usr/lib/debug/**']
 
   - name: libplasma
-    labels: [aarch64]
+    labels: [aarch64, riscv64]
     architecture: '@OPTION:arch@'
     metadata:
       summary: Plasma library and runtime components based upon KF6 and Qt6
@@ -912,7 +912,7 @@ packages:
         include: ['/usr/lib/debug/**']
 
   - name: plasma5support
-    labels: [aarch64]
+    labels: [aarch64, riscv64]
     architecture: '@OPTION:arch@'
     metadata:
       summary: Support components for porting from KF5/Qt5 to KF6/Qt6
@@ -982,7 +982,7 @@ packages:
         include: ['/usr/lib/debug/**']
 
   - name: plasma-activities
-    labels: [aarch64]
+    labels: [aarch64, riscv64]
     architecture: '@OPTION:arch@'
     metadata:
       summary: Core components for KDE's Activities System
@@ -1040,7 +1040,7 @@ packages:
         include: ['/usr/lib/debug/**']
 
   - name: plasma-activities-stats
-    labels: [aarch64]
+    labels: [aarch64, riscv64]
     architecture: '@OPTION:arch@'
     metadata:
       summary: Library for accessing usage data collected by the activities system
@@ -1096,7 +1096,7 @@ packages:
         include: ['/usr/lib/debug/**']
 
   - name: plasma-desktop
-    labels: [aarch64]
+    labels: [aarch64, riscv64]
     architecture: '@OPTION:arch@'
     metadata:
       summary: KDE Plasma desktop
@@ -1207,7 +1207,7 @@ packages:
         include: ['/usr/lib/debug/**']
 
   - name: plasma-integration
-    labels: [aarch64]
+    labels: [aarch64, riscv64]
     architecture: '@OPTION:arch@'
     metadata:
       summary: Qt Platform Theme integration plugins for the Plasma workspaces
@@ -1279,7 +1279,7 @@ packages:
         include: ['/usr/lib/debug/**']
 
   - name: plasma-workspace
-    labels: [aarch64]
+    labels: [aarch64, riscv64]
     architecture: '@OPTION:arch@'
     metadata:
       summary: KDE Plasma workspace
@@ -1422,7 +1422,7 @@ packages:
         include: ['/usr/lib/debug/**']
 
   - name: qqc2-breeze-style
-    labels: [aarch64]
+    labels: [aarch64, riscv64]
     architecture: '@OPTION:arch@'
     metadata:
       summary: Breeze inspired QQC2 Style
@@ -1482,7 +1482,7 @@ packages:
         include: ['/usr/lib/debug/**']
 
   - name: systemsettings
-    labels: [aarch64]
+    labels: [aarch64, riscv64]
     architecture: '@OPTION:arch@'
     metadata:
       summary: Control Center to configure KDE Plasma desktop
